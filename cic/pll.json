@@ -526,6 +526,30 @@
                         ""
                     ],
                     [
+                        "M4",
+                        "VSS",
+                        "XC\\d+:AVSS||rail_b_VSS",
+                        ""
+                    ],
+                    [
+                        "M4",
+                        "VSS",
+                        "XC\\d+:AVSS||rail_t_VSS",
+                        ""
+                    ],
+                    [
+                        "M4",
+                        "VDD_1V8",
+                        "XC\\d+:AVDD||rail_b_VDD_1V8",
+                        ""
+                    ],
+                    [
+                        "M4",
+                        "VDD_1V8",
+                        "XC\\d+:AVDD||rail_t_VDD_1V8",
+                        ""
+                    ],
+                    [
                         "M3",
                         "QN0",
                         "XA1:QN-|--XA1:D",
@@ -627,28 +651,35 @@
                     ],
                     [
                         "M3",
-                        "CKO0",
+                        "CKO1",
                         "top",
                         "-|--",
                         "track-13,offset_track-9"
                     ],
                     [
                         "M3",
-                        "CKO1",
+                        "CKO2",
                         "top",
                         "-|--",
                         ""
                     ],
                     [
                         "M3",
-                        "CKO2",
+                        "CKO3",
                         "top",
                         "-|--",
                         "track6,offset_track7"
                     ],
                     [
                         "M3",
-                        "CKO3",
+                        "CKO4",
+                        "top",
+                        "-|--",
+                        ""
+                    ],
+                    [
+                        "M3",
+                        "CKO0",
                         "top",
                         "-|--",
                         ""
@@ -659,24 +690,29 @@
             "afterRoute": {
                 "addPortOnRects": [
                     [
-                        "CKO0",
+                        "CKO1",
                         "M1",
                         "XA2:Y"
                     ],
                     [
-                        "CKO1",
+                        "CKO2",
                         "M1",
                         "XA4:Y"
                     ],
                     [
-                        "CKO2",
+                        "CKO3",
                         "M1",
                         "XB2:Y"
                     ],
                     [
-                        "CKO3",
+                        "CKO4",
                         "M1",
                         "XB4:Y"
+                    ],
+                    [
+                        "CKO0",
+                        "M1",
+                        "XC1:Y"
                     ],
                     [
                         "CK_FB",

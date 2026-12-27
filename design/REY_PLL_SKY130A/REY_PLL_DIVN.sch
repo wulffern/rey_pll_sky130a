@@ -13,9 +13,10 @@ C {devices/opin.sym} -760 -740 0 0 {name=p4 lab=CKO0}
 C {devices/opin.sym} -600 -740 0 0 {name=p5 lab=CKO1}
 C {devices/opin.sym} -440 -740 0 0 {name=p6 lab=CKO2}
 C {devices/opin.sym} -280 -740 0 0 {name=p7 lab=CKO3}
+C {devices/opin.sym} -120 -740 0 0 {name=p8 lab=CKO4}
 T {Flop k divides the previous one by two: Q<k> is CK/2^(k+1), D = QN<k>. Q3 is CK_FB. No reset: a ripple divider} -1450 -660 0 0 0.3 0.3 {}
 T {runs from any state} -1450 -630 0 0 0.3 0.3 {}
-T {Each tap has its buffer over its flop, so the pins do not load the chain: CKO0 .. CKO3 are CK/2 .. CK/16} -1450 -600 0 0 0.3 0.3 {}
+T {Each stage has its buffer over its flop, so the pins do not load the chain. CKO<k> = CK/2^k: CK .. CK/16} -1450 -600 0 0 0.3 0.3 {}
 T {A: stages 0 and 1} -1360 -470 0 0 0.35 0.35 {}
 C {REY_TR_SKY130A/REYTR_TAPCELLB_CV.sym} -1300 -340 0 0 {name=XA0}
 C {devices/lab_pin.sym} -1300 -360 2 0 {name=l1 sig_type=std_logic lab=VDD_1V8}
@@ -32,7 +33,7 @@ C {devices/lab_pin.sym} -1240 -130 3 0 {name=l9 sig_type=std_logic lab=VSS}
 T {XA1} -1360 -282.0 0 0 0.25 0.25 {}
 C {REY_TR_SKY130A/REYTR_BFX1_CV.sym} -1300 -20 0 0 {name=XA2}
 C {devices/lab_pin.sym} -1300 -20 0 0 {name=l10 sig_type=std_logic lab=Q0}
-C {devices/lab_pin.sym} -1220 -20 2 0 {name=l11 sig_type=std_logic lab=CKO0}
+C {devices/lab_pin.sym} -1220 -20 2 0 {name=l11 sig_type=std_logic lab=CKO1}
 C {devices/lab_pin.sym} -1260 -60 2 0 {name=l12 sig_type=std_logic lab=VDD_1V8}
 C {devices/lab_pin.sym} -1260 20 2 0 {name=l13 sig_type=std_logic lab=VSS}
 T {XA2} -1360 -92.0 0 0 0.25 0.25 {}
@@ -47,7 +48,7 @@ C {devices/lab_pin.sym} -1240 210 3 0 {name=l20 sig_type=std_logic lab=VSS}
 T {XA3} -1360 58.0 0 0 0.25 0.25 {}
 C {REY_TR_SKY130A/REYTR_BFX1_CV.sym} -1300 320 0 0 {name=XA4}
 C {devices/lab_pin.sym} -1300 320 0 0 {name=l21 sig_type=std_logic lab=Q1}
-C {devices/lab_pin.sym} -1220 320 2 0 {name=l22 sig_type=std_logic lab=CKO1}
+C {devices/lab_pin.sym} -1220 320 2 0 {name=l22 sig_type=std_logic lab=CKO2}
 C {devices/lab_pin.sym} -1260 280 2 0 {name=l23 sig_type=std_logic lab=VDD_1V8}
 C {devices/lab_pin.sym} -1260 360 2 0 {name=l24 sig_type=std_logic lab=VSS}
 T {XA4} -1360 248.0 0 0 0.25 0.25 {}
@@ -67,7 +68,7 @@ C {devices/lab_pin.sym} -760 -130 3 0 {name=l33 sig_type=std_logic lab=VSS}
 T {XB1} -880 -282.0 0 0 0.25 0.25 {}
 C {REY_TR_SKY130A/REYTR_BFX1_CV.sym} -820 -20 0 0 {name=XB2}
 C {devices/lab_pin.sym} -820 -20 0 0 {name=l34 sig_type=std_logic lab=Q2}
-C {devices/lab_pin.sym} -740 -20 2 0 {name=l35 sig_type=std_logic lab=CKO2}
+C {devices/lab_pin.sym} -740 -20 2 0 {name=l35 sig_type=std_logic lab=CKO3}
 C {devices/lab_pin.sym} -780 -60 2 0 {name=l36 sig_type=std_logic lab=VDD_1V8}
 C {devices/lab_pin.sym} -780 20 2 0 {name=l37 sig_type=std_logic lab=VSS}
 T {XB2} -880 -92.0 0 0 0.25 0.25 {}
@@ -82,8 +83,19 @@ C {devices/lab_pin.sym} -760 210 3 0 {name=l44 sig_type=std_logic lab=VSS}
 T {XB3} -880 58.0 0 0 0.25 0.25 {}
 C {REY_TR_SKY130A/REYTR_BFX1_CV.sym} -820 320 0 0 {name=XB4}
 C {devices/lab_pin.sym} -820 320 0 0 {name=l45 sig_type=std_logic lab=CK_FB}
-C {devices/lab_pin.sym} -740 320 2 0 {name=l46 sig_type=std_logic lab=CKO3}
+C {devices/lab_pin.sym} -740 320 2 0 {name=l46 sig_type=std_logic lab=CKO4}
 C {devices/lab_pin.sym} -780 280 2 0 {name=l47 sig_type=std_logic lab=VDD_1V8}
 C {devices/lab_pin.sym} -780 360 2 0 {name=l48 sig_type=std_logic lab=VSS}
 T {XB4} -880 248.0 0 0 0.25 0.25 {}
-P 4 5 -1520 -860 -180 -860 -180 420 -1520 420 -1520 -860 {dash=4}
+T {C: CK to its pin} -400 -470 0 0 0.35 0.35 {}
+C {REY_TR_SKY130A/REYTR_TAPCELLB_CV.sym} -340 -340 0 0 {name=XC0}
+C {devices/lab_pin.sym} -340 -360 2 0 {name=l49 sig_type=std_logic lab=VDD_1V8}
+C {devices/lab_pin.sym} -340 -320 3 0 {name=l50 sig_type=std_logic lab=VSS}
+T {XC0} -400 -392.0 0 0 0.25 0.25 {}
+C {REY_TR_SKY130A/REYTR_BFX1_CV.sym} -340 -210 0 0 {name=XC1}
+C {devices/lab_pin.sym} -340 -210 0 0 {name=l51 sig_type=std_logic lab=CK}
+C {devices/lab_pin.sym} -260 -210 2 0 {name=l52 sig_type=std_logic lab=CKO0}
+C {devices/lab_pin.sym} -300 -250 2 0 {name=l53 sig_type=std_logic lab=VDD_1V8}
+C {devices/lab_pin.sym} -300 -170 2 0 {name=l54 sig_type=std_logic lab=VSS}
+T {XC1} -400 -282.0 0 0 0.25 0.25 {}
+P 4 5 -1520 -860 -20 -860 -20 420 -1520 420 -1520 -860 {dash=4}

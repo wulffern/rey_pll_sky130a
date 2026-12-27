@@ -20,7 +20,8 @@ oscillator needs (negative Kvco, filter on VDD_1V8, no OTA buffer):
                 oscillator's VCTRL input and the wiring, about 0.2 pF
   REY_PLL_DIVN  four flop ripple divider, CK/16 is the feedback (the
                 oscillator as laid out reaches 128 MHz in every corner,
-                not 512), every stage buffered to a pin: CK/2..CK/16
+                not 512). CK and every stage are buffered to a pin:
+                CKO<k> is CK/2^k, CK to CK/16
   REY_PLL       the top
 
 The schematics are written with cicpy.eda.schgen; the oscillator comes
@@ -44,7 +45,7 @@ SUP = dict(AVDD=VDD, AVSS=VSS)
 NDIV = 4                  # flops in the divider
 NFB = 4                   # feedback after this many: CK/16
 FREF = 8                  # MHz
-TAPS = range(0, 4)        # Q0 (CK/2) .. CK_FB (CK/16)
+TAPS = range(-1, 4)       # CK itself, Q0 (CK/2) .. CK_FB (CK/16)
 NRCU = 8                  # loop filter unit cells
 NOTE = 110                # characters a line of notes on a sheet
 NC1 = 8                   # of which C1; the rest (none) is C2
@@ -219,6 +220,13 @@ def _divn_columns():
                 insts.append(g(f"X{L}{n}", "BFX1", A=_q(k), Y=f"CKO{t}"))
                 n += 1
         cols.append((f"{L}: stages {2*c} and {2*c+1}", insts))
+    if -1 in TAPS:
+        #- CK's own buffer, in a short column: the two stages of a column
+        #- already fill the height of the top row
+        L = "ABCDE"[NDIV // 2]
+        cols.append((f"{L}: CK to its pin", [
+            tap(f"X{L}0"),
+            g(f"X{L}1", "BFX1", A="CK", Y=f"CKO{list(TAPS).index(-1)}")]))
     return cols
 
 
@@ -228,9 +236,8 @@ DIVN = dict(
     notes=["Flop k divides the previous one by two: Q<k> is CK/2^(k+1), "
            f"D = QN<k>. Q{NFB-1} is CK_FB. No reset: a ripple divider "
            "runs from any state",
-           "Each tap has its buffer over its flop, so the pins do not "
-           f"load the chain: CKO0 .. CKO{len(TAPS)-1} are CK/{2**(TAPS[0]+1)} .. "
-           f"CK/{2**(TAPS[-1]+1)}"],
+           "Each stage has its buffer over its flop, so the pins do not "
+           f"load the chain. CKO<k> = CK/2^k: CK .. CK/{2**(TAPS[-1]+1)}"],
     columns=_divn_columns())
 
 #- REY_PLL_LPF ----------------------------------------------------------
