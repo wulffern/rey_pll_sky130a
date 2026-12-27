@@ -15,12 +15,12 @@ oscillator needs (negative Kvco, filter on VDD_1V8, no OTA buffer):
                 VCTRL), DN sources. VCTRL is parked at VDD_1V8 (slowest)
                 while powered down
   REY_PLL_LPF   loop filter, eight REYPLL_RCU cells: R = 32 x 15.3 kOhm
-                from VCTRL to VLPFZ, C1 = 7 MiM from VLPFZ to VDD_1V8,
-                C2 = 1 MiM from VCTRL to VDD_1V8 (bottom plates on VDD)
-  REY_PLL_DIVN  six flop ripple divider, CK/16 is the feedback (the
+                from VCTRL to VLPFZ, C1 = 8 MiM from VLPFZ to VDD_1V8
+                (bottom plates on VDD). C2 has no MiM: it is the
+                oscillator's VCTRL input and the wiring, about 0.2 pF
+  REY_PLL_DIVN  four flop ripple divider, CK/16 is the feedback (the
                 oscillator as laid out reaches 128 MHz in every corner,
-                not 512), four buffered taps CK/8..CK/64 for the pins
-                (ten flops and eight taps did not fit the tile's width)
+                not 512), every stage buffered to a pin: CK/2..CK/16
   REY_PLL       the top
 
 The schematics are written with cicpy.eda.schgen; the oscillator comes
@@ -41,13 +41,13 @@ P = "REY_PLL_SKY130A/"
 VDD, VSS = "VDD_1V8", "VSS"
 SUP = dict(AVDD=VDD, AVSS=VSS)
 
-NDIV = 6                  # flops in the divider
+NDIV = 4                  # flops in the divider
 NFB = 4                   # feedback after this many: CK/16
 FREF = 8                  # MHz
-TAPS = range(2, 6)        # Q2 (CK/8) .. Q5 (CK/64)
+TAPS = range(0, 4)        # Q0 (CK/2) .. CK_FB (CK/16)
 NRCU = 8                  # loop filter unit cells
 NOTE = 110                # characters a line of notes on a sheet
-NC1 = 7                   # of which C1; the last one is C2
+NC1 = 8                   # of which C1; the rest (none) is C2
 
 outdir = sys.argv[1]
 search = [os.path.join(outdir, "..")]
@@ -208,8 +208,8 @@ def _divn_columns():
                            CK=_q(k - 1), RN=VDD, Q=_q(k),
                            QN=f"QN{k}"))
             n += 1
-            if k == 1:
-                #- stage 1 has no tap; a dummy inverter gives its Q an
+            if k == 1 and k not in TAPS:
+                #- a stage 1 without a tap: a dummy inverter gives its Q an
                 #- INPUT pin for the crossing to the next column to start
                 #- from (a flop's Q lies under its VSS strip on M4)
                 insts.append(g(f"X{L}{n}", "IVX1", A=_q(k), Y="Q1X"))
@@ -229,7 +229,8 @@ DIVN = dict(
            f"D = QN<k>. Q{NFB-1} is CK_FB. No reset: a ripple divider "
            "runs from any state",
            "Each tap has its buffer over its flop, so the pins do not "
-           f"load the chain: CKO<t> = Q<t+2>, CK/8 .. CK/{2**(TAPS[-1]+1)}"],
+           f"load the chain: CKO0 .. CKO{len(TAPS)-1} are CK/{2**(TAPS[0]+1)} .. "
+           f"CK/{2**(TAPS[-1]+1)}"],
     columns=_divn_columns())
 
 #- REY_PLL_LPF ----------------------------------------------------------
@@ -251,8 +252,9 @@ def _lpf_columns():
             for k in range(4):
                 conn[f"P{k}"] = _r(4*i + k)
                 conn[f"N{k}"] = _r(4*i + k + 1)
-            #- C2 is the FIRST cell: VCTRL's resistor end (R0) and its
-            #- plate are then both at the left edge, VLPFZ's at the right
+            #- C2, when NC1 < NRCU, is the FIRST cell: VCTRL's resistor
+            #- end (R0) and its plate are then both at the left edge,
+            #- VLPFZ's at the right
             conn.update(BR=VSS, A=VDD,
                         B="VCTRL" if i < NRCU - NC1 else "VLPFZ")
             insts.append((f"X{L}{j}", "REYPLL_RCU", conn))
@@ -264,8 +266,11 @@ LPF = dict(
     cell="REY_PLL_LPF", pins=LPF_PINS,
     title="REY_PLL_LPF: loop filter on VDD_1V8, eight REYPLL_RCU",
     notes=[f"R: {4*NRCU} x 15.3 kOhm in series, VCTRL (R0) to VLPFZ "
-           f"(R{4*NRCU}). C2: {NRCU - NC1} MiM (cell XA0), VCTRL to "
-           f"VDD_1V8. C1: {NC1} MiM, VLPFZ to VDD_1V8",
+           f"(R{4*NRCU}). C1: {NC1} MiM, VLPFZ to VDD_1V8. "
+           + (f"C2: {NRCU - NC1} MiM (cell XA0), VCTRL to VDD_1V8"
+              if NC1 < NRCU else
+              "C2: no MiM, the oscillator's VCTRL input and the wiring "
+              "are about 0.2 pF"),
            "MiM bottom plates (A) on VDD_1V8, so their parasitic to "
            "substrate does not load VCTRL"],
     columns=_lpf_columns())
@@ -341,23 +346,42 @@ def write_spi(path):
 CP_PINS = [(VDD, "in"), (VSS, "in"), ("VBP", "in"), ("UP", "in"),
            ("DN_N", "in"), ("VHI_N", "in"), ("VLO", "in"), ("KICK", "in"),
            ("VCTRL", "out"), ("VLPFZ", "out")]
-MIR = "REYATR_LVT_PCH_4C5F0"    # 0.56 of the oscillator's 8C5F0 unit
+#- the pump's PMOS: NMIR_S units in series, gates common, so one device a
+#- third as wide as the oscillator's 8C5F0 unit and three times as long:
+#- a ninth of its current, about 0.3 uA (N = 16 and the filter want that)
+MIR = "REYATR_LVT_PCH_2C5F0"
+NMIR_S = 3
 NMIR = "REYATR_NCH_4C5F0"
 SWP, SWN = "REYATR_PCH_2C1F2", "REYATR_NCH_2C1F2"
 BIG_P, BIG_N = "REYATR_PCH_4C1F2", "REYATR_NCH_4C1F2"
+
+
+def _pmir(sh, name, x):
+    """The mirror device <name>: <name>0 on VDD_1V8 at the top, down to
+    <name>2, whose drain is the current. Returns that drain."""
+    y = -500 - 120*(NMIR_S - 1)
+    for k in range(NMIR_S):
+        conn = dict(S=VDD) if k == 0 else {}
+        sh.inst(A + MIR + ".sym", f"{name}{k}", x, y + 120*k, G="VBP",
+                B=VDD, **conn)
+        if k:
+            sh.wlab(*sh.pin(f"{name}{k-1}", "D"), *sh.pin(f"{name}{k}", "S"),
+                    RIGHT, f"{'S' if name == 'xmpu' else 'N'}{k}")
+    return sh.pin(f"{name}{NMIR_S - 1}", "D")
 
 
 def cp():
     sh = sheet("REY_PLL_CP", CP_PINS,
                "REY_PLL_CP: charge pump, UP sinks and DN sources (negative "
                "Kvco)")
-    sh.text("Icp from the oscillator bias: one LVT_PCH_4C5F0 on VBP, "
-            "about 1.1 to 2.8 uA over the trim codes", -1450, -640, 0.3)
+    top = -640 - 120*(NMIR_S - 1)
+    sh.text(f"Icp from the oscillator bias: {NMIR_S} LVT_PCH_2C5F0 in series "
+            "on VBP, about 0.3 uA", -1450, top, 0.3)
     #- source branch: mirror, then the DN switch
     x = -1200
-    sh.inst(A + MIR + ".sym", "xmpu", x, -500, G="VBP", S=VDD, B=VDD)
+    xu, yu = _pmir(sh, "xmpu", x)
     sh.inst(A + SWP + ".sym", "xmpd", x, -380, G="DN_N", B=VDD)
-    sh.wlab(*sh.pin("xmpu", "D"), *sh.pin("xmpd", "S"), RIGHT, "VPS")
+    sh.wlab(xu, yu, *sh.pin("xmpd", "S"), RIGHT, "VPS")
     #- sink branch: UP switch, then the mirror
     sh.inst(A + SWN + ".sym", "xmnu", x, -230, G="UP", B=VSS)
     sh.inst(A + NMIR + ".sym", "xmns", x, -110, G="VBN", S=VSS, B=VSS)
@@ -371,9 +395,8 @@ def cp():
     sh.lab(xd + 120, (yd + ys)//2, RIGHT, "VCTRL")
     #- the NMOS mirror's reference: a PMOS copy into a diode
     x = -850
-    sh.inst(A + MIR + ".sym", "xmpn", x, -500, G="VBP", S=VDD, B=VDD)
+    xa, ya = _pmir(sh, "xmpn", x)
     sh.inst(A + NMIR + ".sym", "xmnd", x, -110, G="VBN", S=VSS, B=VSS)
-    xa, ya = sh.pin("xmpn", "D")
     xb, yb = sh.pin("xmnd", "D")
     sh.wlab(xa, ya, xb, yb, RIGHT, "VBN")
 
@@ -817,8 +840,9 @@ def lpf_layout(cic):
     #- every VCTRL pin on XA0, the resistor end AND the plate, and drop
     #- an M1-M5 stack inside the MiM
     directed += [["M3", "VCTRL", f"{first}:P0-rail_l_VCTRL", ""],     # R0
-                 ["M5", "VCTRL", f"{first}:B-rail_l_VCTRL", ""],      # C2
                  ["M3", "VLPFZ", f"{last}:N3-rail_r_VLPFZ", ""]]      # R32
+    if cells[0][1]["B"] == "VCTRL":
+        directed.append(["M5", "VCTRL", f"{first}:B-rail_l_VCTRL", ""])  # C2
     directed += [["M5", "VLPFZ", f"{n}:B-rail_r_VLPFZ", ""]
                  for n in rightmost]
     conn = []

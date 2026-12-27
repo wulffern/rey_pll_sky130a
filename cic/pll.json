@@ -526,30 +526,6 @@
                         ""
                     ],
                     [
-                        "M4",
-                        "VSS",
-                        "XC\\d+:AVSS||rail_b_VSS",
-                        ""
-                    ],
-                    [
-                        "M4",
-                        "VSS",
-                        "XC\\d+:AVSS||rail_t_VSS",
-                        ""
-                    ],
-                    [
-                        "M4",
-                        "VDD_1V8",
-                        "XC\\d+:AVDD||rail_b_VDD_1V8",
-                        ""
-                    ],
-                    [
-                        "M4",
-                        "VDD_1V8",
-                        "XC\\d+:AVDD||rail_t_VDD_1V8",
-                        ""
-                    ],
-                    [
                         "M3",
                         "QN0",
                         "XA1:QN-|--XA1:D",
@@ -558,7 +534,7 @@
                     [
                         "M3",
                         "QN1",
-                        "XA2:QN-|--XA2:D",
+                        "XA3:QN-|--XA3:D",
                         "startLayer=M2,track13"
                     ],
                     [
@@ -574,18 +550,6 @@
                         "startLayer=M2,track-22"
                     ],
                     [
-                        "M3",
-                        "QN4",
-                        "XC1:QN-|--XC1:D",
-                        "startLayer=M2,track13"
-                    ],
-                    [
-                        "M3",
-                        "QN5",
-                        "XC3:QN-|--XC3:D",
-                        "startLayer=M2,track13"
-                    ],
-                    [
                         "M5",
                         "VDD_1V8",
                         "XA1:RN-XA1:AVDD",
@@ -594,7 +558,7 @@
                     [
                         "M5",
                         "VDD_1V8",
-                        "XA2:RN-XA2:AVDD",
+                        "XA3:RN-XA3:AVDD",
                         "startLayer=M2"
                     ],
                     [
@@ -610,33 +574,21 @@
                         "startLayer=M2"
                     ],
                     [
-                        "M5",
-                        "VDD_1V8",
-                        "XC1:RN-XC1:AVDD",
-                        "startLayer=M2"
-                    ],
-                    [
-                        "M5",
-                        "VDD_1V8",
-                        "XC3:RN-XC3:AVDD",
-                        "startLayer=M2"
-                    ],
-                    [
                         "M2",
                         "Q0",
-                        "XA1:Q-|--XA2:CK",
+                        "XA1:Q-|--XA2:A,XA3:CK",
                         "track-13,endoffsetcutlow"
                     ],
                     [
                         "M2",
                         "Q1",
-                        "XA2:Q-|--XA3:A",
+                        "XA3:Q-|--XA4:A",
                         "track-13,endoffsetcutlow"
                     ],
                     [
                         "M5",
                         "Q1",
-                        "XA3:A-|--XB1:CK",
+                        "XA4:A-|--XB1:CK",
                         "startLayer=M2,track16"
                     ],
                     [
@@ -650,24 +602,6 @@
                         "CK_FB",
                         "XB3:Q-|--XB4:A",
                         "track6,endoffsetcutlow"
-                    ],
-                    [
-                        "M5",
-                        "CK_FB",
-                        "XB4:A-|--XC1:CK",
-                        "startLayer=M2,track1"
-                    ],
-                    [
-                        "M2",
-                        "Q4",
-                        "XC1:Q-|--XC2:A,XC3:CK",
-                        "track-13,endoffsetcutlow"
-                    ],
-                    [
-                        "M2",
-                        "Q5",
-                        "XC3:Q-|--XC4:A",
-                        "track-13,endoffsetcutlow"
                     ]
                 ],
                 "addRouteConnections": [
@@ -689,14 +623,14 @@
                         "CK_FB",
                         "top",
                         "||",
-                        "nostartcut,narrowpin"
+                        "startLayer=M2,narrowpin"
                     ],
                     [
                         "M3",
                         "CKO0",
                         "top",
                         "-|--",
-                        "track6,offset_track7"
+                        "track-13,offset_track-9"
                     ],
                     [
                         "M3",
@@ -710,7 +644,7 @@
                         "CKO2",
                         "top",
                         "-|--",
-                        "track-13,offset_track-9"
+                        "track6,offset_track7"
                     ],
                     [
                         "M3",
@@ -727,22 +661,22 @@
                     [
                         "CKO0",
                         "M1",
-                        "XB2:Y"
+                        "XA2:Y"
                     ],
                     [
                         "CKO1",
                         "M1",
-                        "XB4:Y"
+                        "XA4:Y"
                     ],
                     [
                         "CKO2",
                         "M1",
-                        "XC2:Y"
+                        "XB2:Y"
                     ],
                     [
                         "CKO3",
                         "M1",
-                        "XC4:Y"
+                        "XB4:Y"
                     ],
                     [
                         "CK_FB",
@@ -1038,7 +972,7 @@
                     [
                         "M5",
                         "VLPFZ",
-                        "XB0:B-XD0:B",
+                        "XA0:B-XD0:B",
                         ""
                     ],
                     [
@@ -1051,12 +985,6 @@
                         "M3",
                         "VCTRL",
                         "XA0:P0-rail_l_VCTRL",
-                        ""
-                    ],
-                    [
-                        "M5",
-                        "VCTRL",
-                        "XA0:B-rail_l_VCTRL",
                         ""
                     ],
                     [
