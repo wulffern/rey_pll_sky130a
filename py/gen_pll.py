@@ -367,12 +367,12 @@ SWP, SWN = "REYATR_PCH_2C1F2", "REYATR_NCH_2C1F2"
 BIG_P, BIG_N = "REYATR_PCH_4C1F2", "REYATR_NCH_4C1F2"
 
 
-def _pmir(sh, name, x):
-    """The mirror device <name>: <name>0 on VDD_1V8 at the top, down to
-    <name>2, whose drain is the current. Returns that drain."""
-    y = -500 - 120*(NMIR_S - 1)
+def _pmir(sh, name, x, y, **first):
+    """The mirror device <name>: <name>0 at the top, height y, down to
+    <name>2, whose drain is the current. `first` is what <name>0's
+    source is on. Returns that drain."""
     for k in range(NMIR_S):
-        conn = dict(S=VDD) if k == 0 else {}
+        conn = first if k == 0 else {}
         sh.inst(A + MIR + ".sym", f"{name}{k}", x, y + 120*k, G="VBP",
                 B=VDD, **conn)
         if k:
@@ -388,25 +388,30 @@ def cp():
     top = -640 - 120*(NMIR_S - 1)
     sh.text(f"Icp from the oscillator bias: {NMIR_S} LVT_PCH_2C5F0 in series "
             "on VBP, about 0.3 uA", -1450, top, 0.3)
-    #- source branch: mirror, then the DN switch
+    #- The switches stand at the rails, the mirrors at VCTRL. The other
+    #- way round the mirror's nodes drift to its rail while the switch is
+    #- off, and that charge, about 6 fC an UP pulse whatever the pump
+    #- current is, lands on VCTRL
+    #- source branch: the DN switch, then the mirror
     x = -1200
-    xu, yu = _pmir(sh, "xmpu", x)
-    sh.inst(A + SWP + ".sym", "xmpd", x, -380, G="DN_N", B=VDD)
-    sh.wlab(xu, yu, *sh.pin("xmpd", "S"), RIGHT, "VPS")
-    #- sink branch: UP switch, then the mirror
-    sh.inst(A + SWN + ".sym", "xmnu", x, -230, G="UP", B=VSS)
-    sh.inst(A + NMIR + ".sym", "xmns", x, -110, G="VBN", S=VSS, B=VSS)
-    sh.wlab(*sh.pin("xmnu", "S"), *sh.pin("xmns", "D"), RIGHT, "VNS")
-    #- the output between the switches
-    xd, yd = sh.pin("xmpd", "D")
-    xs, ys = sh.pin("xmnu", "D")
+    ytop = -500 - 120*(NMIR_S - 1)
+    sh.inst(A + SWP + ".sym", "xmpd", x, ytop, G="DN_N", S=VDD, B=VDD)
+    xu, yu = _pmir(sh, "xmpu", x, ytop + 120)
+    sh.wlab(*sh.pin("xmpd", "D"), *sh.pin("xmpu0", "S"), RIGHT, "VPS")
+    #- sink branch: the mirror, then the UP switch
+    sh.inst(A + NMIR + ".sym", "xmns", x, -230, G="VBN", B=VSS)
+    sh.inst(A + SWN + ".sym", "xmnu", x, -110, G="UP", S=VSS, B=VSS)
+    sh.wlab(*sh.pin("xmns", "S"), *sh.pin("xmnu", "D"), RIGHT, "VNS")
+    #- the output between the mirrors
+    xd, yd = xu, yu
+    xs, ys = sh.pin("xmns", "D")
     sh.path((xd, yd), (xd, (yd + ys)//2))
     sh.path((xs, ys), (xs, (yd + ys)//2))
     sh.wire(xd, (yd + ys)//2, xd + 120, (yd + ys)//2)
     sh.lab(xd + 120, (yd + ys)//2, RIGHT, "VCTRL")
     #- the NMOS mirror's reference: a PMOS copy into a diode
     x = -850
-    xa, ya = _pmir(sh, "xmpn", x)
+    xa, ya = _pmir(sh, "xmpn", x, ytop, S=VDD)
     sh.inst(A + NMIR + ".sym", "xmnd", x, -110, G="VBN", S=VSS, B=VSS)
     xb, yb = sh.pin("xmnd", "D")
     sh.wlab(xa, ya, xb, yb, RIGHT, "VBN")

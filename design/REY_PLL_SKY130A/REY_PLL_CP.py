@@ -2,13 +2,14 @@
 
 Two rows, NMOS under PMOS, as in REY_PLL_ROSC:
 
-    top (n-well):  the source mirror and DN switch, the reference
+    top (n-well):  the DN switch and source mirror, the reference
                    mirror into VBN, the VCTRL park high
     bottom:        the UP switch and sink mirror, the VBN diode, the
                    park low and the kick
 
 No coordinates here.
 """
+from cicpy.core.path import pin, PITCH
 from cicpy.sidecar import SidecarCell, Stack
 
 
@@ -27,13 +28,23 @@ class _N(Stack):
 class REY_PLL_CP(SidecarCell):
 
     class p_src(_P):
-        """xmpu0..2 (Icp source, three units in series, xmpu0 on
-        VDD_1V8) from the channel up, xmpd (DN switch) over them: each
-        inner node is a hop between neighbours, and VBP's drop reaches
-        the three gates without passing xmpd's (DN_N), whose riser then
-        leaves the top past nothing."""
+        """xmpu0..2 (Icp source, three units in series, xmpu2's drain
+        is VCTRL) from the channel up, xmpd (DN switch, VDD_1V8 to
+        xmpu0) over them. The inner nodes are hops between neighbours,
+        and VBP's drop reaches the three gates without passing xmpd's
+        (DN_N), whose riser then leaves the top past nothing. That
+        leaves VPS, from the switch at the top to the first unit at the
+        bottom: over the hops, on M4, half a pitch beside the lower
+        pin's centre, where the wire lies on the pads at both ends."""
         match = r'^xmp(u\d|d)$'
         order = ['xmpu0', 'xmpu1', 'xmpu2', 'xmpd']
+        paths = [dict(net="VPS", start=("xmpd", "VPS"),
+                      stop=("xmpu0", "VPS"), options="2cuts,1vcuts",
+                      steps=[("up", "M4"),
+                             ("movex",
+                              pin("xmpu0", "VPS", "x") + 0.5 * PITCH),
+                             ("movey", pin("xmpu0", "VPS", "y")),
+                             ("end",)])]
 
     class p_ref(_P):
         """xmpn0..2, the PMOS copy into VBN, stacked as p_src is, and

@@ -11,7 +11,7 @@ rect 2788 9080 2908 9320
 rect 2788 9080 2908 9320
 rect 1124 9080 1244 9320
 rect 1970 0 2090 240
-rect 1762 0 1882 240
+rect 1629 0 1749 240
 rect 2334 0 2454 240
 << locali >>
 rect 96 9140 3392 9320
@@ -30,7 +30,7 @@ flabel metal4 s 1124 9080 1244 9320 0 FreeSans 400 0 0 0 UP
 port 3 nsew signal bidirectional
 flabel metal4 s 1970 0 2090 240 0 FreeSans 400 0 0 0 VBP
 port 4 nsew signal bidirectional
-flabel metal4 s 1762 0 1882 240 0 FreeSans 400 0 0 0 VCTRL
+flabel metal4 s 1629 0 1749 240 0 FreeSans 400 0 0 0 VCTRL
 port 5 nsew signal bidirectional
 flabel locali s 96 9140 3392 9320 0 FreeSans 400 0 0 0 VDD_1V8
 port 6 nsew power bidirectional

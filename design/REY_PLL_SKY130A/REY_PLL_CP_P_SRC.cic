@@ -2332,9 +2332,9 @@
                         "class": "",
                         "name": "xmpd",
                         "nodes": [
-                            "VCTRL",
-                            "DN_N",
                             "VPS",
+                            "DN_N",
+                            "VDD_1V8",
                             "VDD_1V8"
                         ],
                         "properties": {},
@@ -2349,7 +2349,7 @@
                         "nodes": [
                             "S1",
                             "VBP",
-                            "VDD_1V8",
+                            "VPS",
                             "VDD_1V8"
                         ],
                         "properties": {},
@@ -2377,7 +2377,7 @@
                         "class": "",
                         "name": "xmpu2",
                         "nodes": [
-                            "VPS",
+                            "VCTRL",
                             "VBP",
                             "S2",
                             "VDD_1V8"
@@ -2438,7 +2438,7 @@
                             "y2": 30000,
                             "layer": "M1",
                             "net": "",
-                            "name": "VDD_1V8",
+                            "name": "VPS",
                             "spicePort": true,
                             "childName": "S"
                         },
@@ -2576,7 +2576,7 @@
                             "y2": 126000,
                             "layer": "M1",
                             "net": "",
-                            "name": "VPS",
+                            "name": "VCTRL",
                             "spicePort": true,
                             "childName": "D"
                         },
@@ -2657,7 +2657,7 @@
                             "y2": 166000,
                             "layer": "M1",
                             "net": "",
-                            "name": "VCTRL",
+                            "name": "VPS",
                             "spicePort": true,
                             "childName": "D"
                         },
@@ -2681,7 +2681,7 @@
                             "y2": 158000,
                             "layer": "M1",
                             "net": "",
-                            "name": "VPS",
+                            "name": "VDD_1V8",
                             "spicePort": true,
                             "childName": "S"
                         },
@@ -2760,11 +2760,137 @@
                     "ycell": 0
                 },
                 {
+                    "class": "Path",
+                    "x1": 30400,
+                    "y1": 26100,
+                    "x2": 46400,
+                    "y2": 165900,
+                    "layer": "PR",
+                    "net": "VPS",
+                    "name": "VPS",
+                    "has_pr": false,
+                    "abstract": false,
+                    "physicalOnly": false,
+                    "libcell": false,
+                    "ckt": {},
+                    "children": [
+                        {
+                            "class": "Instance",
+                            "x1": 36800,
+                            "y1": 162100,
+                            "x2": 46400,
+                            "y2": 165900,
+                            "layer": "PR",
+                            "net": "VPS",
+                            "name": "cut_M1M4_2x1",
+                            "has_pr": false,
+                            "abstract": false,
+                            "physicalOnly": false,
+                            "libcell": false,
+                            "ckt": {},
+                            "children": [],
+                            "instanceName": "",
+                            "angle": "",
+                            "cell": "cut_M1M4_2x1",
+                            "libpath": "",
+                            "xcell": 0,
+                            "ycell": 0
+                        },
+                        {
+                            "class": "Rect",
+                            "x1": 36700,
+                            "y1": 162500,
+                            "x2": 41600,
+                            "y2": 165500,
+                            "layer": "M4",
+                            "net": "VPS"
+                        },
+                        {
+                            "class": "Rect",
+                            "x1": 36700,
+                            "y1": 26500,
+                            "x2": 39700,
+                            "y2": 164000,
+                            "layer": "M4",
+                            "net": "VPS"
+                        },
+                        {
+                            "class": "Rect",
+                            "x1": 33700,
+                            "y1": 26500,
+                            "x2": 38200,
+                            "y2": 29500,
+                            "layer": "M4",
+                            "net": "VPS"
+                        },
+                        {
+                            "class": "Instance",
+                            "x1": 30400,
+                            "y1": 26100,
+                            "x2": 40000,
+                            "y2": 29900,
+                            "layer": "PR",
+                            "net": "VPS",
+                            "name": "cut_M1M4_2x1",
+                            "has_pr": false,
+                            "abstract": false,
+                            "physicalOnly": false,
+                            "libcell": false,
+                            "ckt": {},
+                            "children": [],
+                            "instanceName": "",
+                            "angle": "",
+                            "cell": "cut_M1M4_2x1",
+                            "libpath": "",
+                            "xcell": 0,
+                            "ycell": 0
+                        }
+                    ],
+                    "routeLayer": "M1",
+                    "options": "2cuts,1vcuts",
+                    "steps": [
+                        {
+                            "step": "start"
+                        },
+                        {
+                            "step": "up",
+                            "layer": "M4"
+                        },
+                        {
+                            "step": "movex",
+                            "anchor": {
+                                "kind": "pin",
+                                "axis": "x",
+                                "offset": {
+                                    "rule": "pitch",
+                                    "count": 0.5
+                                },
+                                "instance": "xmpu0",
+                                "terminal": "VPS"
+                            },
+                            "noext": false
+                        },
+                        {
+                            "step": "movey",
+                            "anchor": {
+                                "kind": "pin",
+                                "axis": "y",
+                                "instance": "xmpu0",
+                                "terminal": "VPS"
+                            },
+                            "noext": false
+                        },
+                        {
+                            "step": "end"
+                        }
+                    ]
+                },
+                {
                     "class": "Rect",
                     "x1": 0,
-                    "y1": 26000,
+                    "y1": 151000,
                     "x2": 35200,
-                    "y2": 30000,
+                    "y2": 155000,
                     "layer": "M1",
                     "net": "VDD_1V8"
                 },
@@ -2974,86 +3100,6 @@
                     ]
                 },
                 {
-                    "class": "cIcCore::Route",
-                    "x1": 27200,
-                    "y1": 122000,
-                    "x2": 42800,
-                    "y2": 157400,
-                    "layer": "PR",
-                    "net": "VPS",
-                    "name": "VPS",
-                    "has_pr": false,
-                    "abstract": false,
-                    "physicalOnly": false,
-                    "libcell": false,
-                    "ckt": {},
-                    "children": [
-                        {
-                            "class": "Instance",
-                            "x1": 34000,
-                            "y1": 154000,
-                            "x2": 42800,
-                            "y2": 157400,
-                            "layer": "PR",
-                            "net": "VPS",
-                            "name": "cut_M1M2_2x1",
-                            "has_pr": false,
-                            "abstract": false,
-                            "physicalOnly": false,
-                            "libcell": false,
-                            "ckt": {},
-                            "children": [],
-                            "instanceName": "",
-                            "angle": "",
-                            "cell": "cut_M1M2_2x1",
-                            "libpath": "",
-                            "xcell": 0,
-                            "ycell": 0
-                        },
-                        {
-                            "class": "Instance",
-                            "x1": 34000,
-                            "y1": 122000,
-                            "x2": 42800,
-                            "y2": 125400,
-                            "layer": "PR",
-                            "net": "VPS",
-                            "name": "cut_M1M2_2x1",
-                            "has_pr": false,
-                            "abstract": false,
-                            "physicalOnly": false,
-                            "libcell": false,
-                            "ckt": {},
-                            "children": [],
-                            "instanceName": "",
-                            "angle": "",
-                            "cell": "cut_M1M2_2x1",
-                            "libpath": "",
-                            "xcell": 0,
-                            "ycell": 0
-                        },
-                        {
-                            "class": "Rect",
-                            "x1": 36900,
-                            "y1": 124000,
-                            "x2": 39900,
-                            "y2": 156000,
-                            "layer": "M2",
-                            "net": "VPS"
-                        },
-                        {
-                            "class": "Text",
-                            "x1": 27200,
-                            "y1": 154000,
-                            "x2": 27200,
-                            "y2": 154000,
-                            "layer": "TXT",
-                            "net": "VPS",
-                            "name": "VPS"
-                        }
-                    ]
-                },
-                {
                     "class": "Port",
                     "x1": 52800,
                     "y1": 166000,
@@ -3078,9 +3124,9 @@
                 {
                     "class": "Port",
                     "x1": 33600,
-                    "y1": 162000,
+                    "y1": 122000,
                     "x2": 49600,
-                    "y2": 166000,
+                    "y2": 126000,
                     "layer": "M1",
                     "net": "",
                     "name": "VCTRL",
@@ -3140,9 +3186,9 @@
                         },
                         {
                             "x1": 33600.0,
-                            "y1": 162000.0,
+                            "y1": 122000.0,
                             "x2": 49600.0,
-                            "y2": 166000.0,
+                            "y2": 126000.0,
                             "layer": "M1",
                             "net": "VCTRL",
                             "name": "VCTRL",
@@ -3152,9 +3198,9 @@
                         },
                         {
                             "x1": 27200.0,
-                            "y1": 26000.0,
+                            "y1": 154000.0,
                             "x2": 43200.0,
-                            "y2": 30000.0,
+                            "y2": 158000.0,
                             "layer": "M1",
                             "net": "VDD_1V8",
                             "name": "VDD_1V8",
@@ -3203,9 +3249,9 @@
                                 },
                                 {
                                     "x1": 33600.0,
-                                    "y1": 162000.0,
+                                    "y1": 122000.0,
                                     "x2": 49600.0,
-                                    "y2": 166000.0,
+                                    "y2": 126000.0,
                                     "layer": "M1",
                                     "net": "VCTRL",
                                     "name": "VCTRL",
@@ -3215,9 +3261,9 @@
                                 },
                                 {
                                     "x1": 27200.0,
-                                    "y1": 26000.0,
+                                    "y1": 154000.0,
                                     "x2": 43200.0,
-                                    "y2": 30000.0,
+                                    "y2": 158000.0,
                                     "layer": "M1",
                                     "net": "VDD_1V8",
                                     "name": "VDD_1V8",

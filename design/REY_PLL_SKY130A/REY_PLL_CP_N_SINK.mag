@@ -1,37 +1,37 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1794178800
+timestamp 1798412400
 << checkpaint >>
 rect 0 0 1600 3360
 << locali >>
 rect 0 2120 704 2200
-rect 0 1320 704 1400
+rect 0 620 704 700
 rect 1064 2440 1232 2504
 rect 1118 1720 1182 1888
-rect 648 680 816 744
-rect 648 1640 816 1704
+rect 712 1320 880 1384
+rect 712 840 880 904
 rect 1056 920 1120 1000
 rect 1120 2520 1184 2600
-rect 672 840 992 920
+rect 608 1640 1056 1720
 rect -96 840 96 920
 << viali >>
 rect 1076 2446 1128 2498
 rect 1168 2446 1220 2498
 rect 1124 1732 1176 1784
 rect 1124 1824 1176 1876
-rect 660 686 712 738
-rect 752 686 804 738
-rect 660 1646 712 1698
-rect 752 1646 804 1698
+rect 724 1326 776 1378
+rect 816 1326 868 1378
+rect 724 846 776 898
+rect 816 846 868 898
 << metal1 >>
 rect 1064 2440 1240 2508
 rect 1118 1720 1186 1896
 rect 1122 2480 1182 2560
 rect 1122 1760 1182 2480
-rect 648 680 824 748
-rect 648 1640 824 1708
-rect 706 720 766 1680
+rect 712 1320 888 1388
+rect 712 840 888 908
+rect 770 880 830 1360
 use REYATR_NCH_2C1F2 xmnu ../REY_ATR_SKY130A
 transform 1 0 0 0 1 480
 box 0 480 1600 1280
@@ -52,7 +52,7 @@ flabel locali s 1056 920 1120 1000 0 FreeSans 400 0 0 0 UP
 port 1 nsew signal bidirectional
 flabel locali s 1120 2520 1184 2600 0 FreeSans 400 0 0 0 VBN
 port 2 nsew signal bidirectional
-flabel locali s 672 840 992 920 0 FreeSans 400 0 0 0 VCTRL
+flabel locali s 608 1640 1056 1720 0 FreeSans 400 0 0 0 VCTRL
 port 3 nsew signal bidirectional
 flabel locali s -96 840 96 920 0 FreeSans 400 0 0 0 VSS
 port 4 nsew ground bidirectional
