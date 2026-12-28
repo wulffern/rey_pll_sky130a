@@ -626,6 +626,12 @@
                         "CK_FB",
                         "XB3:Q-|--XB4:A",
                         "track6,endoffsetcutlow"
+                    ],
+                    [
+                        "M5",
+                        "CK",
+                        "XC1:A-rail_l_CK",
+                        "startoffsetcutlow"
                     ]
                 ],
                 "addRouteConnections": [
@@ -1027,6 +1033,12 @@
                         "M3",
                         "VLPFZ",
                         "XD1:N3-rail_r_VLPFZ",
+                        ""
+                    ],
+                    [
+                        "M5",
+                        "VCTRL",
+                        "XA0:C-rail_l_VCTRL",
                         ""
                     ],
                     [

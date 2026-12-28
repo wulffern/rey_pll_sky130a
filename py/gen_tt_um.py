@@ -49,10 +49,14 @@ PINS = [("uio_oe[7:0]", "out"), ("VDPWR", "in"), ("VGND", "in"),
 #- its pad and goes straight up). A riser stops at its track and a drop
 #- starts at its own, so of two that stand side by side the riser has
 #- the lower track:
-#-   OLL's riser is under ui_in[2]'s drop, CKO1's beside uo_out[3]'s
+#-   OLL's riser is under ui_in[2]'s drop
 #-   TRIM0 and TRIM2 rise beside pads that are not theirs: not track 4,
 #-   whose stacks reach the pad row
-#-   CKO2 and CKO3 rise under the tie bus: track 2 or lower
+#-   CKO0 rises under the tie bus (track 2 or lower) and crosses all the
+#-   other taps: the lowest track, which is also its shortest way
+#-   CKO1 and CKO2 rise beside uio_in's pads: not track 4
+#-   CKO3 and CKO4 change places: two tracks apart, or their stacks
+#-   stand corner to corner
 ROUTES = [("CK_REF", "clk", 0),
           ("PWRUP_1V8", "ui_in[0]", None),
           ("TRIM0", "ui_in[1]", 2),
@@ -60,14 +64,15 @@ ROUTES = [("CK_REF", "clk", 0),
           ("TRIM2", "ui_in[3]", 3),
           ("OLH", "ui_in[4]", 1),
           ("OLL", "ui_in[5]", 0),
-          ("CKO0", "uo_out[0]", 3),
-          ("CKO1", "uo_out[1]", 0),
-          ("CKO2", "uo_out[2]", 1),
-          ("CKO3", "uo_out[3]", 2)]
+          ("CKO0", "uo_out[0]", 0),
+          ("CKO1", "uo_out[1]", 1),
+          ("CKO2", "uo_out[2]", 2),
+          ("CKO3", "uo_out[3]", 1),
+          ("CKO4", "uo_out[4]", 3)]
 
 #- outputs nothing drives, tied to VGND. They are the pads west of
-#- uo_out[3], so one bus reaches them all
-TIED = ["uio_oe[7:0]", "uio_out[7:0]", "uo_out[7:4]"]
+#- uo_out[4], so one bus reaches them all
+TIED = ["uio_oe[7:0]", "uio_out[7:0]", "uo_out[7:5]"]
 
 TOP = 22304               # the tile is 161 x 111.52 um
 WIDTH = 32200
@@ -231,9 +236,13 @@ def layout(outdir):
             lay.rect("metal4", x1, y1, x2, PADY0)
             xd, yt = xr, YD
         else:
-            #- riser, met3 along the track, drop
+            #- riser, met3 along the track, drop. The riser is no wider
+            #- than the drops, since CKO3's and CKO4's stand beside each
+            #- other's stacks; to track 0 it keeps the core's width, for
+            #- a narrower one leaves a notch between the core and the pad
             yt = track(k)
-            lay.rect("metal4", x1, y1, x2, yt + PAD)
+            rw = (x2 - x1) // 2 if k == 0 else 30
+            lay.rect("metal4", xr - rw, y1, xr + rw, yt + PAD)
             lay.stack(xr, yt, "metal4", "metal3")
             lay.rect("metal3", min(xr, xp), yt - 30, max(xr, xp), yt + 30)
             lay.rect("metal4", xp - 30, yt, xp + 30, PADY0)

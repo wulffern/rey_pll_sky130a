@@ -86,6 +86,133 @@
           [ "B", "M5" ]
         ]
       }
+    },
+    {
+      "name": "MIMU16L",
+      "boundaryIgnoreRouting": 0,
+      "abstract": 0,
+      "meta": {
+        "symbol": "cic/cap"
+      },
+      "parseSubckt": {
+        "devices": [
+          {
+            "class": "mimcap",
+            "deviceName": "mim",
+            "name": "C1",
+            "nodes": [
+              "B",
+              "A"
+            ],
+            "properties": {
+              "W": 13,
+              "L": 10.8
+            }
+          }
+        ],
+        "instances": [],
+        "name": "MIMU16L",
+        "nodes": [
+          "A",
+          "B"
+        ],
+        "properties": {}
+      },
+      "afterNew": {
+        "addRectangles": [
+          [ "PR", 0, 0, 160000, 208000, "" ],
+          [ "M4", 4000, 4000, 152000, 200000, "" ],
+          [ "MIM", 15000, 15000, 130000, 108000, "" ],
+          [ "MIMC", 16500, 16500, 127000, 105000, "" ],
+          [ "M5", 4000, 4000, 152000, 124000, "" ]
+        ],
+        "addPortRectangles": [
+          [ "M4", 4000, 0, 152000, 5000, "", "A" ],
+          [ "M5", 4000, 0, 152000, 5000, "", "B" ]
+        ]
+      },
+      "afterRoute": {
+        "addPortOnRects": [
+          [ "A", "M4" ],
+          [ "B", "M5" ]
+        ]
+      }
+    },
+    {
+      "name": "MIMU16S",
+      "boundaryIgnoreRouting": 0,
+      "abstract": 0,
+      "meta": {
+        "symbol": "cic/cap"
+      },
+      "parseSubckt": {
+        "devices": [
+          {
+            "class": "mimcap",
+            "deviceName": "mim",
+            "name": "C1",
+            "nodes": [
+              "B",
+              "A"
+            ],
+            "properties": {
+              "W": 13,
+              "L": 5.6
+            }
+          }
+        ],
+        "instances": [],
+        "name": "MIMU16S",
+        "nodes": [
+          "A",
+          "B"
+        ],
+        "properties": {}
+      },
+      "afterNew": {
+        "addRectangles": [
+          [ "PR", 0, 0, 160000, 208000, "" ],
+          [ "M4", 4000, 4000, 152000, 200000, "" ],
+          [ "MIM", 15000, 137000, 130000, 56000, "" ],
+          [ "MIMC", 16500, 138500, 127000, 53000, "" ],
+          [ "M5", 4000, 132000, 152000, 72000, "" ]
+        ],
+        "addPortRectangles": [
+          [ "M4", 4000, 0, 152000, 5000, "", "A" ],
+          [ "M5", 4000, 199000, 152000, 5000, "", "B" ]
+        ]
+      },
+      "afterRoute": {
+        "addPortOnRects": [
+          [ "A", "M4" ],
+          [ "B", "M5" ]
+        ]
+      }
+    },
+    {
+      "name": "RCUS",
+      "class": "Layout::LayoutRotateCell",
+      "boundaryIgnoreRouting": 1,
+      "comment": "RCU with the MiM's top plate split: B (most of it) goes to C1, C (152 fF, at the top of the cell) is C2 on VCTRL. 1.4 um between the MiMs, 0.4 um between the plates",
+      "spice": [
+        ".subckt RCUS P0 N0 P1 N1 P2 N2 P3 N3 BR A B C",
+        "XR P0 N0 P1 N1 P2 N2 P3 N3 BR HRPPO8",
+        "XC1 A B MIMU16L",
+        "XC2 A C MIMU16S",
+        ".ends"
+      ],
+      "afterRoute": {
+        "addPortOnRects": [
+          [ "P0", "M1" ], [ "N0", "M1" ],
+          [ "P1", "M1" ], [ "N1", "M1" ],
+          [ "P2", "M1" ], [ "N2", "M1" ],
+          [ "P3", "M1" ], [ "N3", "M1" ],
+          [ "BR", "M1" ],
+          [ "A", "M4" ],
+          [ "B", "M5" ],
+          [ "C", "M5" ]
+        ]
+      }
     }
   ]
 }

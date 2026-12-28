@@ -27,16 +27,20 @@ class _N(Stack):
 class REY_PLL_CP(SidecarCell):
 
     class p_src(_P):
-        """xmpu (Icp source) by the channel, xmpd (DN switch) over it:
-        VBP's drop reaches xmpu's gate without passing xmpd's (DN_N),
-        whose riser then leaves the top past nothing."""
-        match = r'^xmp[ud]$'
-        order = ['xmpu', 'xmpd']
+        """xmpu0..2 (Icp source, three units in series, xmpu0 on
+        VDD_1V8) from the channel up, xmpd (DN switch) over them: each
+        inner node is a hop between neighbours, and VBP's drop reaches
+        the three gates without passing xmpd's (DN_N), whose riser then
+        leaves the top past nothing."""
+        match = r'^xmp(u\d|d)$'
+        order = ['xmpu0', 'xmpu1', 'xmpu2', 'xmpd']
 
     class p_ref(_P):
-        """xmpn, the PMOS copy into VBN, and xmph, VCTRL park high."""
-        match = r'^xmp[nh]$'
-        order = ['xmpn', 'xmph']
+        """xmpn0..2, the PMOS copy into VBN, stacked as p_src is, and
+        xmph, VCTRL park high. The other way up the inner nodes' hops
+        have to pass a unit's own drain."""
+        match = r'^xmp(n\d|h)$'
+        order = ['xmpn0', 'xmpn1', 'xmpn2', 'xmph']
 
     class n_sink(_N):
         """xmnu (UP switch) at the bottom, xmns (sink) over it, the VBN
@@ -66,7 +70,10 @@ class REY_PLL_CP(SidecarCell):
         {"net": "VCTRL", "track": 0,
          "drops": [[n_sink, "M2", "left"], [n_park, "M2", "left"],
                    [p_src, "M2", "right"], [p_ref, "M2", "left"]]},
-        {"net": "VBN", "track": 2},
+        #- VBN's drop in p_ref starts at the third unit and passes the
+        #- inner nodes' hops, which are M2: on M4 over them
+        {"net": "VBN", "track": 2,
+         "drops": [[p_ref, "M4", "left"]]},
         {"net": "VBP", "track": 4},
     ]
 

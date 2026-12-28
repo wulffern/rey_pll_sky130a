@@ -1,7 +1,7 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1794265200
+timestamp 1798412400
 << checkpaint >>
 rect 0 0 13208 9056
 << m1 >>
@@ -102,9 +102,9 @@ rect 0 0 76 9056
 rect 0 0 76 9056
 rect 13132 0 13208 9056
 rect 13132 0 13208 9056
-rect 3484 0 12924 100
+rect 284 0 12924 100
 rect 284 4160 12924 4260
-rect 76 0 284 100
+rect 76 3980 284 4080
 rect 9884 0 13208 100
 rect 9884 4160 13208 4260
 << m3 >>
@@ -124,7 +124,7 @@ rect 7284 840 10192 916
 rect 7284 840 7360 7636
 rect 76 840 492 920
 rect 10092 7560 13208 7640
-use REYPLL_RCU XA0 
+use REYPLL_RCUS XA0 
 transform 1 0 204 0 1 0
 box 204 0 3404 4160
 use REYPLL_RCU XA1 

@@ -36,8 +36,10 @@ from cicpy.sidecar import SidecarCell, Stack
 ONE = "1cuts,1vcuts"
 #- tracks over the top row, under the rings: CK_FB leaves the divider's
 #- top edge there, clear of the tap ports below it and of the supply
-#- straps' stacks on the ring above it
-OVER = 2
+#- straps' stacks on the ring above it. Counted from CK_FB's own port:
+#- each tap's port stands 0.08 um past the one before it, and the tile
+#- has no room for the ring to follow them
+OVER = 2.5
 
 
 def _block(inst, doc, xspace=0):
@@ -63,18 +65,28 @@ def _p(net, start, stop, steps, at=None, options=ONE):
 
 def _pfd_cp():
     """UP and DN_N, from the PFD's top edge over CTRL into the charge
-    pump's top, on M3. The two land at one x in the pump, UP on M5 over
-    DN_N on M4, so UP crosses higher and comes down outside DN_N's turn
-    (and its M3 run clears DN_N's rise out of the PFD, which is to its
-    right)."""
+    pump's top, on M3.
+
+    The pump is nearly as tall as the row, so five nets share the band
+    between its top and CK_FB: UP, DN_N and, from CTRL, VHI_N, VLO and
+    KICK, a pitch and a half apart (a stack's pad, a space, half a wire).
+    UP and DN_N are the two lowest.
+
+    They land at one x in the pump, UP on M5 over DN_N on M4. UP crosses
+    lower, so it goes up to M5 two pitches short of there, beside DN_N's
+    M4, and makes the last step on M5. DN_N leaves the PFD on M4, over
+    UP's M3."""
     cp, pfd = _b("cp"), _b("pfd")
-    out = []
-    for net, up, lay in (("UP", 14, "M5"), ("DN_N", 11, "M4")):
-        out.append(_p(net, (pfd, net), (cp, net), [
-            ("movey", pin(cp, net, "y") + up * PITCH),
-            ("movex", pin(cp, net, "x")),
-            ("up", lay), ("movey", pin(cp, net, "y")), ("end",)]))
-    return out
+    return [
+        _p("UP", (pfd, "UP"), (cp, "UP"), [
+            ("movey", pin(cp, "UP", "y") + 1.25 * PITCH),
+            ("movex", pin(cp, "UP", "x") - 2 * PITCH),
+            ("up", "M5"), ("movex", pin(cp, "UP", "x")),
+            ("movey", pin(cp, "UP", "y")), ("end",)]),
+        _p("DN_N", (pfd, "DN_N"), (cp, "DN_N"), [
+            ("up", "M4"), ("movey", pin(cp, "DN_N", "y") + 2.5 * PITCH),
+            ("down", "M3"), ("movex", pin(cp, "DN_N", "x")),
+            ("up", "M4"), ("movey", pin(cp, "DN_N", "y")), ("end",)])]
 
 
 def _ctrl_cp():
@@ -88,8 +100,8 @@ def _ctrl_cp():
     """
     cp, ctrl = _b("cp"), _b("ctrl")
     out = []
-    for net, lane, turn, lay in (("KICK", 0, 8, "M5"), ("VHI_N", 1, 4, "M3"),
-                                 ("VLO", 3, 6, "M4")):
+    for net, lane, turn, lay in (("KICK", 0, 7, "M5"), ("VHI_N", 1, 4, "M3"),
+                                 ("VLO", 3, 5.5, "M4")):
         steps = []
         if lane:
             steps.append(("movex", pin(ctrl, net, "x2") + lane * PITCH))
@@ -217,7 +229,9 @@ class REY_PLL(SidecarCell):
         """The rings first, round the blocks and the band over the top
         row, so the supply paths can name their sides."""
         layout.updateBoundingRect()
-        layout.y2 = int(layout.y2) + OVER * PITCH.resolve("M3")
+        divn = layout.getInstanceFromInstanceName(_b("divn"))
+        layout.y2 = int(divn.instancePorts["CK_FB"].get().y2
+                        + OVER * PITCH.resolve("M3"))
         layout.addRouteRing("M1", "VSS", "rtbl", widthmult=3, spacemult=2)
         layout.addRouteRing("M1", "VDD_1V8", "rtbl", widthmult=3,
                             spacemult=2)

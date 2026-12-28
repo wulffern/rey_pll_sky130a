@@ -15,9 +15,10 @@ oscillator needs (negative Kvco, filter on VDD_1V8, no OTA buffer):
                 VCTRL), DN sources. VCTRL is parked at VDD_1V8 (slowest)
                 while powered down
   REY_PLL_LPF   loop filter, eight REYPLL_RCU cells: R = 32 x 15.3 kOhm
-                from VCTRL to VLPFZ, C1 = 8 MiM from VLPFZ to VDD_1V8
-                (bottom plates on VDD). C2 has no MiM: it is the
-                oscillator's VCTRL input and the wiring, about 0.2 pF
+                from VCTRL to VLPFZ, C1 = 7 MiM and most of the eighth
+                from VLPFZ to VDD_1V8 (bottom plates on VDD). C2 is the
+                rest of the eighth, 152 fF, with the oscillator's VCTRL
+                input and the wiring, about 0.2 pF, on top
   REY_PLL_DIVN  four flop ripple divider, CK/16 is the feedback (the
                 oscillator as laid out reaches 128 MHz in every corner,
                 not 512). CK and every stage are buffered to a pin:
@@ -48,7 +49,8 @@ FREF = 8                  # MHz
 TAPS = range(-1, 4)       # CK itself, Q0 (CK/2) .. CK_FB (CK/16)
 NRCU = 8                  # loop filter unit cells
 NOTE = 110                # characters a line of notes on a sheet
-NC1 = 8                   # of which C1; the rest (none) is C2
+NC1 = 7                   # of which C1 only; the first cell, a REYPLL_RCUS,
+                          # has its MiM split in 289 fF of C1 and 152 of C2
 
 outdir = sys.argv[1]
 search = [os.path.join(outdir, "..")]
@@ -81,12 +83,14 @@ PORTS = {
     "REYTR_DFRNQNX1_CV": ["D", "CK", "RN", "Q", "QN", "AVDD", "AVSS"],
     "REYPLL_RCU": ["P0", "N0", "P1", "N1", "P2", "N2", "P3", "N3", "BR",
                    "A", "B"],
+    "REYPLL_RCUS": ["P0", "N0", "P1", "N1", "P2", "N2", "P3", "N3", "BR",
+                    "A", "B", "C"],
 }
 #- the symbol library of each cell, and its name while cicpy compiles
 #- (cic/ip.json prefixes REYPLL_ at write time, so the build name of
 #- REYPLL_RCU is RCU; rey_tr's cells come from a built library as is)
-LIBS = {"REYPLL_RCU": P}
-BUILD = {"REYPLL_RCU": "RCU"}
+LIBS = {"REYPLL_RCU": P, "REYPLL_RCUS": P}
+BUILD = {"REYPLL_RCU": "RCU", "REYPLL_RCUS": "RCUS"}
 
 
 #- where a pin's label goes when not straight away from the body. The
@@ -259,12 +263,15 @@ def _lpf_columns():
             for k in range(4):
                 conn[f"P{k}"] = _r(4*i + k)
                 conn[f"N{k}"] = _r(4*i + k + 1)
-            #- C2, when NC1 < NRCU, is the FIRST cell: VCTRL's resistor
-            #- end (R0) and its plate are then both at the left edge,
-            #- VLPFZ's at the right
-            conn.update(BR=VSS, A=VDD,
-                        B="VCTRL" if i < NRCU - NC1 else "VLPFZ")
-            insts.append((f"X{L}{j}", "REYPLL_RCU", conn))
+            #- C2 is in the FIRST cell: VCTRL's resistor end (R0) and
+            #- C2's plate are then both at the left edge, VLPFZ's at the
+            #- right
+            conn.update(BR=VSS, A=VDD, B="VLPFZ")
+            cell = "REYPLL_RCU"
+            if i < NRCU - NC1:
+                cell = "REYPLL_RCUS"
+                conn["C"] = "VCTRL"
+            insts.append((f"X{L}{j}", cell, conn))
         cols.append((f"{L}: R{8*c}..R{8*c+8}", insts))
     return cols
 
@@ -273,11 +280,8 @@ LPF = dict(
     cell="REY_PLL_LPF", pins=LPF_PINS,
     title="REY_PLL_LPF: loop filter on VDD_1V8, eight REYPLL_RCU",
     notes=[f"R: {4*NRCU} x 15.3 kOhm in series, VCTRL (R0) to VLPFZ "
-           f"(R{4*NRCU}). C1: {NC1} MiM, VLPFZ to VDD_1V8. "
-           + (f"C2: {NRCU - NC1} MiM (cell XA0), VCTRL to VDD_1V8"
-              if NC1 < NRCU else
-              "C2: no MiM, the oscillator's VCTRL input and the wiring "
-              "are about 0.2 pF"),
+           f"(R{4*NRCU}). C1: {NC1} MiM and 289 fF of XA0's, VLPFZ to "
+           "VDD_1V8. C2: the other 152 fF of XA0's MiM, VCTRL to VDD_1V8",
            "MiM bottom plates (A) on VDD_1V8, so their parasitic to "
            "substrate does not load VCTRL"],
     columns=_lpf_columns())
@@ -565,6 +569,7 @@ def divn_layout(cic):
       - Q to the next column: on M5, from the stage buffer's (or the
         dummy inverter's) INPUT pin, since a flop's Q lies under its VSS
         strip on M4
+      - CK to its own tap buffer: straight from the CK rail, on M5
       - one supply strap per column to the rings
     """
     import json
@@ -625,6 +630,13 @@ def divn_layout(cic):
             #- right of them already
             directed.append(["M5", q, f"{src}:A-|--{far[0]}:CK",
                              XOPT_M if mir(name) else XOPT])
+
+    #- CK's own buffer, in the last column: straight across on M5, over
+    #- the foot of the other columns, to the CK rail on the left. Nothing
+    #- else is on M5 down there but Q1's crossing, one gate pitch higher
+    for i, pin in ins.get("CK", []):
+        directed.append(["M5", "CK", f"{i}:{pin}-rail_l_CK",
+                         "startoffsetcutlow"])        # li.3, as in HTRK
 
     o = json.load(open(os.path.join(cic, 'pll.json')))
     for c in o['cells']:
@@ -814,8 +826,8 @@ def lpf_layout(cic):
     spi = open(os.path.join(cic, "pll.spi")).read()
     body = spi[spi.index(".subckt REY_PLL_LPF"):]
     body = body[:body.index(".ends")]
-    ports = ["P0", "N0", "P1", "N1", "P2", "N2", "P3", "N3", "BR", "A", "B"]
-    cells = [(t[0], dict(zip(ports, t[1:12])))
+    ports = PORTS["REYPLL_RCUS"]
+    cells = [(t[0], dict(zip(ports, t[1:-1])))
              for t in (l.split() for l in body.split("\n")[1:])
              if t and t[0].startswith("X")]
     directed = []
@@ -848,8 +860,8 @@ def lpf_layout(cic):
     #- an M1-M5 stack inside the MiM
     directed += [["M3", "VCTRL", f"{first}:P0-rail_l_VCTRL", ""],     # R0
                  ["M3", "VLPFZ", f"{last}:N3-rail_r_VLPFZ", ""]]      # R32
-    if cells[0][1]["B"] == "VCTRL":
-        directed.append(["M5", "VCTRL", f"{first}:B-rail_l_VCTRL", ""])  # C2
+    if "C" in cells[0][1]:
+        directed.append(["M5", "VCTRL", f"{first}:C-rail_l_VCTRL", ""])  # C2
     directed += [["M5", "VLPFZ", f"{n}:B-rail_r_VLPFZ", ""]
                  for n in rightmost]
     conn = []
