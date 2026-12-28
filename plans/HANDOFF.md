@@ -8,9 +8,9 @@ oscillator runs at less than half its schematic frequency, see "Why
 128 MHz" below, so the feedback moved to CK/16 with the oscillator
 untouched (the user's choice, 2026-11-11).
 
-The loop is retuned for N = 16 (branch `n16-loop`, December 2026, not merged
-when this was written). By calculation the phase margin is 58 degrees
-typical and 53 in the worst of 45 corners, and the crossover 176 to 550 kHz.
+The loop is retuned for N = 16 (December 2026). By calculation the phase
+margin is 58 degrees typical and 53 in the worst of 45 corners, and the
+crossover 176 to 550 kHz.
 The extracted core locks in typical and in all 20 corners at trim codes
 tt 0, ss 6, ff 0, sf 1, fs 0: CK 127.99 to 128.01 MHz, VCTRL 0.57 to 1.52 V,
 ripple 15 to 27 mV against a limit of 30, lock after 7 to 31 us. Tables
@@ -56,8 +56,7 @@ Worth knowing:
 DRC is magic. KLayout DRC was run on the core and the wrapper, which hold
 every block.
 
-The N = 16 work is on the local branch `n16-loop`. Earlier commits, all
-pushed to `main`:
+The N = 16 work is `d28c42d` to `e6d7625`. Earlier commits:
 
 - `e02d2d0` REY_PLL_PFD as two mirrored columns
 - `79468c7` Top re-floorplanned to fit one Tiny Tapeout tile
