@@ -28,19 +28,20 @@ wiring the oscillator is too slow for 512 MHz, see below.
 # How
 
 Status: the whole PLL is designed and laid out. The core, REY_PLL, is
-156.96 x 106.94 um, and the Tiny Tapeout wrapper `tt_um_rey_pll_wulffern`
+156.96 x 106.92 um, and the Tiny Tapeout wrapper `tt_um_rey_pll_wulffern`
 is one 161 x 111.52 um tile. Both are DRC (magic and KLayout) and LVS clean,
 the wrapper also in the antenna check.
 
 **The loop is closed at 128 MHz, not 512.** With the layout's wiring the
 oscillator reaches only 211 to 371 MHz over the trim codes (typical) and
 146 to 189 MHz in the slow corner, so the feedback is CK/16 (N = 16) and
-the oscillator is as it was. The extracted layout locks at 128 MHz in
-typical and in all 20 corners (five processes, -40 and 125 C, 1.7 and
-1.9 V), each process at one trim code: VCTRL 0.56 to 1.53 V, ripple under
-14 mV. The loop filter was sized for N = 64 and has not been retuned: by
-hand calculation the phase margin at N = 16 is 20 to 38 degrees. The
-numbers are in [sim/REY_PLL/README.md](sim/REY_PLL/README.md) and
+the oscillator is as it was. The pump and the loop filter are sized for
+N = 16: by calculation the phase margin is 58 degrees typical and 53 in the
+worst of 45 corners. The extracted layout locks at 128 MHz in typical and
+in all 20 corners (five processes, -40 and 125 C, 1.7 and 1.9 V), each
+process at one trim code: VCTRL 0.57 to 1.52 V, ripple 15 to 27 mV, locked
+after 7 to 31 us. The numbers are in
+[sim/REY_PLL/README.md](sim/REY_PLL/README.md) and
 [plans/HANDOFF.md](plans/HANDOFF.md).
 
 Every schematic of the design has a short description in
@@ -66,9 +67,9 @@ at 16 x 8 MHz = 128 MHz. The figure is drawn with
 |:-------------|:---------------------------------------------------------------|
 | REY_PLL_ROSC | current starved ring oscillator with its Vgs/R bias, see below |
 | REY_PLL_PFD  | tri-state phase frequency detector, two reset flops            |
-| REY_PLL_CP   | charge pump biased from the oscillator's VBP (1.1 to 2.8 uA over the trim codes). UP sinks and DN sources, since Kvco is negative |
-| REY_PLL_LPF  | eight REYPLL_RCU cells: R = 32 x 15.3 kOhm, C1 = 7 MiM, C2 = 1 MiM, both to VDD_1V8 |
-| REY_PLL_DIVN | six flop ripple divider. CK/16 is the feedback, CK/8 to CK/64 are buffered to the pins |
+| REY_PLL_CP   | charge pump biased from the oscillator's VBP, about 0.3 uA. UP sinks and DN sources, since Kvco is negative |
+| REY_PLL_LPF  | eight unit cells: R = 32 x 15.3 kOhm, C1 = 3.6 pF and C2 = 152 fF of MiM, both to VDD_1V8 |
+| REY_PLL_DIVN | four flop ripple divider. CK/16 is the feedback, CK to CK/16 are buffered to the pins |
 | REY_PLL_CTRL | power up, the start-up kick on the loop filter, and the open loop modes |
 
 Powered down (PWRUP_1V8 low) VCTRL is parked at VDD_1V8, the oscillator's
@@ -120,11 +121,13 @@ cd work && make drc gds cdl lvs kdrc ant CELL=tt_um_rey_pll_wulffern
 | ui_in[3:1]   | TRIM[2:0] | Bias trim, higher code gives a higher frequency   |
 | ui_in[4]     | OLH       | Open loop, VCTRL to VDD_1V8 (slowest)             |
 | ui_in[5]     | OLL       | Open loop, VCTRL to VSS (fastest)                 |
-| uo_out[3:0]  | CKO[3:0]  | CK/8, CK/16, CK/32, CK/64 (16, 8, 4, 2 MHz at lock) |
-| uo_out[7:4], uio_out, uio_oe | | Tied low                                    |
+| uo_out[4:0]  | CKO[4:0]  | CK/16, CK/8, CK/4, CK/2, CK (8, 16, 32, 64, 128 MHz at lock) |
+| uo_out[7:5], uio_out, uio_oe | | Tied low                                    |
 | VDPWR, VGND  | VDD_1V8, VSS | 1.8 V supply                                   |
 
-The 128 MHz clock itself has no pad. uo_out[1] is the feedback clock.
+uo_out[k] is CK/2^k, and uo_out[4] is the feedback clock. Tiny Tapeout
+rates the output pads for 33 MHz, so CK and CK/2 may not be usable at the
+pin.
 
 ## REY_PLL_ROSC
 
@@ -181,6 +184,33 @@ and a higher frequency.
 
 **Output.** An IVX1 then an IVX4 on VDD_1V8, from the last ring node to CK.
 The ring swings rail to rail with about 50 % duty cycle.
+
+## The loop at N = 16
+
+Calculated from the extracted oscillator, the simulated filter and the
+extracted pump, with the sampling at 8 MHz included, at one trim code per
+process (tt 0, ss 6, ff 0, sf 1, fs 0):
+
+| Quantity                      | Typical   | Over 45 corners           |
+|:------------------------------|:---------:|:-------------------------:|
+| Pump current, static, UP / DN | 0.31 / 0.28 uA | 0.21 to 0.48 / 0.20 to 0.43 uA |
+| Pump gain near lock           | 0.21 uA   | 0.15 to 0.43 uA           |
+| Kvco at 128 MHz               | 299 MHz/V | 183 to 386 MHz/V          |
+| R                             | 484 kOhm  | 416 to 578 kOhm           |
+| C1, with 0.23 pF of wiring    | 3.9 pF    | 3.4 to 4.4 pF             |
+| C2, all that is on VCTRL      | 334 fF    | 298 to 380 fF             |
+| Crossover                     | 289 kHz   | 176 to 550 kHz            |
+| Phase margin                  | 58 deg    | 53 deg, fs, -40 C, 1.7 V  |
+
+The pump's gain near lock is lower than its static current because each
+pulse first has to charge the switched nodes. In the corner with the lowest
+margin the gain differs between the two sides of lock, 0.32 and 0.53 uA. At
+the higher one the margin is 49 degrees and the crossover 664 kHz.
+
+The pump current is a fifth of what it was for N = 64. C2 has only 152 fF
+of MiM: the oscillator's gates, the filter's resistor and the wiring make up
+the rest. With a whole unit cell on VCTRL the worst corner would be under
+40 degrees at this pump current.
 
 ## Loop filter
 
@@ -261,29 +291,22 @@ Kfs, -40 C, 1.7 V.
 
 ```bash
 cd sim/REY_PLL
-cicsim run --name Lay_typical tran Lay Gt C3 Ktt Tt Vt   # extracted, 16 us
+cicsim run --name Lay_typical tran Lay Gt C0 Ktt Tt Vt   # extracted, 40 us
 ./corners.sh Lay      # extracted, 20 corners, each process at its trim code
 ./corners.sh          # the same on the schematic (cannot lock at N = 16)
 ```
 
 `tran.spi` powers up at 200 ns and measures the frequency of CK (200
 periods) and CK_FB (8 periods) and the VCTRL ripple over the last 2 us.
-Typical corner, trim code 3:
+The extracted layout locks in typical (trim code 0) at 128.0 MHz with VCTRL
+at 1.036 V and 20 mV of ripple, and in all 20 corners. The table is in
+[sim/REY_PLL/README.md](sim/REY_PLL/README.md).
 
-| View      | N  | CK        | CK_FB     | VCTRL   |                          |
-|:----------|:--:|:----------|:----------|:--------|:-------------------------|
-| Schematic | 64 | 512.0 MHz | 8.000 MHz | 0.952 V | locks, ripple 8.5 mV     |
-| Extracted | 64 | 264.9 MHz | 4.139 MHz | 0 V     | no lock, VCTRL at VSS    |
-| Extracted | 16 | 128.0 MHz | 8.001 MHz | 1.077 V | locks, ripple 12.6 mV    |
+The schematic view cannot lock at N = 16: without the wiring the
+oscillator's slowest is 274 MHz.
 
-The layout is the N = 16 one. The schematic view cannot lock at N = 16:
-without the wiring the oscillator's slowest is 274 MHz. At N = 16 the
-extracted view also locks in all 20 corners: Ktt, Kss, Kff, Ksf and Kfs at
--40 and 125 C, 1.7 and 1.9 V, with trim codes 3, 6, 0, 4 and 3. CK is
-127.99 to 128.01 MHz, VCTRL 0.56 to 1.53 V and the ripple 8 to 13 mV. The
-table of every corner is in [sim/REY_PLL/README.md](sim/REY_PLL/README.md).
-The trim codes are the ones from the schematic sweep above. The sweep has
-not been repeated on the extracted oscillator for 128 MHz.
+The trim codes come from a sweep of the extracted oscillator at 128 MHz, see
+[sim/REY_PLL_ROSC/README.md](sim/REY_PLL_ROSC/README.md).
 
 The oscillator alone, CK at VCTRL = 0 (its fastest), typical:
 
@@ -307,8 +330,9 @@ node, more than the devices' own load. See
 The loop filter is built from REYPLL_RCU, a unit cell with a REYPLL_HRPPO8
 (4 x 15.3 kOhm) and a 473 fF MiM stacked on top in 16 x 20.8 um, compiled from
 [cic/lpf.json](cic/lpf.json) with cicpy (`cd work && make cic`). DRC clean,
-LVS matches. At Icp = 1.6 uA the filter is 8 cells, 15 % of a tile, see
-[plans/LAYOUT.md](plans/LAYOUT.md).
+LVS matches. The filter is 8 cells, 15 % of a tile, see
+[plans/LAYOUT.md](plans/LAYOUT.md). The first of them is REYPLL_RCUS, with the
+MiM split in 289 fF for C1 and 152 fF for C2.
 
 # Signal interface (REY_PLL_ROSC)
 

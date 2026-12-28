@@ -24,9 +24,12 @@ doc:
       - REY_PLL_CP
       - REY_PLL_LPF
       - REYPLL_RCU
+      - REYPLL_RCUS
       - REYPLL_HRPPO8
       - REYPLL_RES_36C2F0
       - REYPLL_MIMU16
+      - REYPLL_MIMU16L
+      - REYPLL_MIMU16S
       - REY_PLL_ROSC
       - REY_PLL_ROSC_BIAS
       - REY_PLL_ROSC_STAGE

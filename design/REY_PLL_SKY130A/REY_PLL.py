@@ -28,7 +28,7 @@ Layers between the blocks (cicpy names):
                                  wrapper (tt_um_rey_pll_wulffern) takes
                                  each from there to its pad
 
-The core is 156.96 x 106.94 um, for a 161 x 111.52 um tile.
+The core is 156.96 x 106.92 um, for a 161 x 111.52 um tile.
 """
 from cicpy.core.path import pin, track, landing, PITCH
 from cicpy.sidecar import SidecarCell, Stack

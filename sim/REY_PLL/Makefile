@@ -13,9 +13,9 @@ include ../../tech/make/sim.make
 test:
 	${MAKE} typical OPT="Debug"
 
-#- one trim code per process, the middle of the range trim.py found
+#- one trim code per process, see corners.sh; typical is code 0
 typical: netlist
-	cicsim run --name ${VIEW}_typical ${TB} ${OPT} ${VIEW} Gt C3 Ktt Tt Vt
+	cicsim run --name ${VIEW}_typical ${TB} ${OPT} ${VIEW} Gt C0 Ktt Tt Vt
 
 corners: netlist
-	cicsim run --name ${VIEW}_corners --threads 5 ${TB} ${OPT} ${VIEW} Gt "Ktt,Kss,Kff,Ksf,Kfs" "Tl,Th" "Vl,Vh"
+	./corners.sh ${VIEW}

@@ -5,7 +5,8 @@
 % reader can follow one net from the charge pump to the thing it steers.
 % The charge pump and the loop filter are drawn as circuits, not boxes,
 % because the two facts worth explaining are in them: UP sinks and DN
-% sources (the oscillator slows down as VCTRL rises), and the filter hangs
+% sources (the oscillator slows down as VCTRL rises), with the switches at
+% the rails so that their charge stays off VCTRL, and the filter hangs
 % from VDD like the control device does. Only one of the seven stages has
 % its supply drawn: every stage has its own starved node, and one shared
 % rail would be a different circuit. The divider runs right to left under
@@ -46,11 +47,11 @@
 % ---- charge pump: DN sources, UP sinks ----
 \draw[dashed] (4.3,-3.1) rectangle (6.3,3.1);
 \draw (5.4,2.5) \vsupply;
-\draw (5.4,2.5) to [I] (5.4,1.3);
-\scSwV{5.4}{1.3}{DN}
+\scSwV{5.4}{2.5}{DN}
+\draw (5.4,1.5) to [I] (5.4,0.3);
 \draw (5.4,0.3) -- (5.4,-0.3);
-\scSwV{5.4}{-0.3}{UP}
-\draw (5.4,-1.3) to [I] (5.4,-2.5);
+\draw (5.4,-0.3) to [I] (5.4,-1.5);
+\scSwV{5.4}{-1.5}{UP}
 \draw (5.4,-2.5) \vground;
 \fill (5.4,\yf) circle (0.075);
 \node[anchor=north,align=center] at (5.3,-3.2) {\small UP sinks, DN sources\\ \small currents mirrored from the bias};
@@ -101,20 +102,21 @@
 
 % ---- divider, right to left; the fourth flop closes the loop ----
 \draw[->] (19.1,-1.9) -- (19.1,\yd) -- (18.0,\yd);
-\pllBlk{16.8}{-6.05}{18.0}{-5.15}{$\div 8$}
+\pllBlk{16.8}{-6.05}{18.0}{-5.15}{$\div 2$}
 \draw[->] (16.8,\yd) -- (15.0,\yd);
 \pllBlk{13.8}{-6.05}{15.0}{-5.15}{$\div 2$}
 \draw[->] (13.8,\yd) -- (12.0,\yd);
 \pllBlk{10.8}{-6.05}{12.0}{-5.15}{$\div 2$}
 \draw[->] (10.8,\yd) -- (9.0,\yd);
 \pllBlk{7.8}{-6.05}{9.0}{-5.15}{$\div 2$}
-\draw (7.8,\yd) -- (6.9,\yd) to [short,-o] (6.9,\yp);
-\node[anchor=north,align=center] at (6.9,{\yp-0.1}) {CK/64\\ \color{armygreen}2 MHz};
-\pllTap{15.9}{CK/8}{16 MHz}
-\pllTap{12.9}{CK/16}{8 MHz}
-\pllTap{9.9}{CK/32}{4 MHz}
+\draw (7.8,\yd) -- (6.9,\yd);
+\pllTap{19.1}{CK}{128 MHz}
+\pllTap{15.9}{CK/2}{64 MHz}
+\pllTap{12.9}{CK/4}{32 MHz}
+\pllTap{9.9}{CK/8}{16 MHz}
+\pllTap{6.9}{CK/16}{8 MHz}
 \node[anchor=west] at (19.4,\yd) {\textbf{DIVN}};
 
 % ---- feedback ----
-\draw[->] (12.9,\yd) -- (12.9,\yfb) -- (0.9,\yfb) -- (0.9,-0.45) -- (1.6,-0.45);
-\node[anchor=south] at (9.6,\yfb) {CK\_FB = CK/16};
+\draw[->] (6.9,\yd) -- (6.9,\yfb) -- (0.9,\yfb) -- (0.9,-0.45) -- (1.6,-0.45);
+\node[anchor=north] at (3.0,\yfb) {CK\_FB = CK/16};

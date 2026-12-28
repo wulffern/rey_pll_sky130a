@@ -11,6 +11,11 @@
 *-----------------------------------------------------------------
 * OPTIONS
 *-----------------------------------------------------------------
+* klu is about ten times faster than sparse on the extracted netlist.
+* gear with a 40 ps step is about 1.6 times faster than trapezoidal
+* with 20 ps. The VCTRL ripple differs by up to 10 % between the two,
+* either way
+.option klu method=gear
 .option TNOM=27 GMIN=1e-15 reltol=1e-3
 
 *-----------------------------------------------------------------
@@ -76,7 +81,7 @@ ECK_FB P_CK_FB 0 xdut.CK_FB 0 1
 .control
 set num_threads=8
 unset askquit
-tran 20p 16u
+tran 40p 40u 0 40p
 * measurements: tran.meas
 write
 quit

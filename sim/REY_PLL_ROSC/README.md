@@ -44,8 +44,23 @@ reaches 512 MHz inside the VCTRL range at every temperature and supply:
 | Ksf     | 3..5                             |
 | Kfs     | 0..7                             |
 
-This sweep has not been repeated on the extracted oscillator for 128 MHz.
-The lock simulations of REY_PLL use one code from each of these ranges.
+**Trim codes, extracted, 128 MHz.** The same 45 corners on the extracted
+oscillator, all eight codes, VCTRL from 0 to VDD_1V8 in nine steps
+(December 2026):
+
+| Process | Codes that work over all T and V | Used | VCTRL room to VSS / VDD, V | Kvco at 128 MHz, MHz/V |
+|:-------:|:--------------------------------:|:----:|:--------------------------:|:----------------------:|
+| Ktt     | 0..5                             | 0    | 0.68 / 0.57                | 238 to 365 |
+| Kss     | 0..7                             | 6    | 0.56 / 0.57                | 183 to 280 |
+| Kff     | 0..3                             | 0    | 0.93 / 0.36                | 190 to 386 |
+| Ksf     | 0..4                             | 1    | 0.56 / 0.59                | 213 to 363 |
+| Kfs     | 0..7                             | 0    | 0.80 / 0.58                | 256 to 360 |
+
+The code used is the one that leaves VCTRL the most room. The codes that fail
+are too fast, at high temperature and supply first: 128 MHz would need VCTRL
+above VDD_1V8. Kvco is the slope over 80 mV around 128 MHz, its range is over temperature and
+supply. `tran.spi` as it stands does not repeat this sweep: it steps VCTRL
+in 0.6 V and cannot measure below 100 MHz.
 
 **Start-up.** `startup.spi` starts the bias from a 10 us and a 100 ns
 supply ramp at codes 0 and 7 in the five extreme corners, on the
