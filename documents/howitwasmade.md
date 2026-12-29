@@ -15,6 +15,11 @@ and where the human's words changed the course. Every prompt is here.
 
 The same story as a deck of 16 slides: [slides.pdf](slides.pdf).
 
+The page stops on 12 November 2026. Since then the loop has been retuned
+for 128 MHz, the oscillator has been swept extracted, and the layout is new
+and smaller. The [README](https://github.com/wulffern/rey_pll_sky130a#readme)
+has what holds now.
+
 ## What got built
 
 | What                   | Result                                                                     |

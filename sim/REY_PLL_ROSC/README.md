@@ -5,7 +5,10 @@ frequency over 10 periods, 100 ns into each step. `trim.py` prints the
 range per trim code and the codes whose range holds a target frequency.
 
 **The extracted results are from the previous layout, `64c6717`.** The new
-one, of 2026-12-29, has not been simulated.
+one, of 2026-12-29, has not been simulated. It has no REY_PLL_ROSC to
+extract: the ring, the bias and the output buffer are three blocks of
+REY_PLL. The extracted REY_PLL gives the oscillator's range with OLH and
+OLL.
 
 ```bash
 cd sim/REY_PLL_ROSC

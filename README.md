@@ -28,7 +28,7 @@ wiring the oscillator is too slow for 512 MHz, see below.
 # How
 
 Status: the whole PLL is designed and laid out. The core, REY_PLL, is
-133.3 x 95.1 um, and the Tiny Tapeout wrapper `tt_um_rey_pll_wulffern`
+133.2 x 95.1 um, and the Tiny Tapeout wrapper `tt_um_rey_pll_wulffern`
 is one 161 x 111.52 um tile. Both are DRC (magic and KLayout) and LVS clean,
 the wrapper also in the antenna check.
 
@@ -98,6 +98,12 @@ goes: `xdiva3` is number three from the bottom, counted from zero, in the
 column `xdiva`. The sidecar of the top says which columns make which block.
 [plans/LAYOUT.md](plans/LAYOUT.md) has the floorplan and the sizes.
 
+![](media/rey_pll_layout.png)
+
+The ring stands over its bias on the left, and the filter fills the right
+side. Between them are the divider and the phase detector, over the charge
+pump.
+
 ```bash
 cd work
 make layout                    # every cell, in the right order
@@ -163,8 +169,8 @@ PMOS mirror branches gated by VBP:
 - a tunable branch, one unit into NC<k>, steered into VS<k> by an
   LVT_PCH_4C5F0 with its gate on VCTRL
 
-The frequency falls as VCTRL rises (negative Kvco). The loop will swap UP and
-DN at the charge pump, and the loop filter is referenced to VDD_1V8, so supply
+The frequency falls as VCTRL rises (negative Kvco). So UP and DN are swapped
+at the charge pump, and the loop filter is referenced to VDD_1V8, so supply
 noise moves VCTRL together with the PMOS sources.
 
 **Bias, a Vgs/R current source.** With an ideal constant current the ring runs
@@ -185,9 +191,10 @@ over temperature.
   startup switches itself off. Returned to VSS instead, the bias latched in a
   high current state
 
-**Trim.** R is a ladder from VG to VSS: a fixed 38.5 kOhm (one RPPO4 and two
-RPPO2 in parallel), then 7.7, 15.4 and 30.8 kOhm sections, each shorted by
-NCH_4C1F2 switches on TRIM0..TRIM2. A higher code means less R, more current
+**Trim.** R is a ladder from VG to VSS of 15.3 kOhm units
+(REYATR_RES_36C2F0): a fixed 38.3 kOhm, two units in series with two in
+parallel, then sections of 7.65, 15.3 and 30.6 kOhm, each shorted by an
+NCH_4C1F2 switch on TRIM0..TRIM2. A higher code means less R, more current
 and a higher frequency.
 
 **Output.** An IVX1 then an IVX4 on VDD_1V8, from the last ring node to CK.
@@ -222,26 +229,26 @@ the rest. With a whole unit cell on VCTRL the worst corner would be under
 
 ## Loop filter
 
-[py/pll.py](py/pll.py) designs the loop filter for a crossover (fref/20) and a
-phase margin (60 degrees), checks the result numerically, and estimates the
-area against a Tiny Tapeout tile:
+[py/pll.py](py/pll.py) designs an ideal filter for a crossover (fref/20) and
+a phase margin (60 degrees), checks the result numerically, and estimates
+the area against a Tiny Tapeout tile:
 
 ```bash
-python3 py/pll.py --kvco 235e6 --icp 1e-6
-python3 py/pll.py --log sim/REY_PLL_ROSC/output_tran/tran_SchGtKttTtVt.log --code 3
+python3 py/pll.py --n 16 --kvco 299e6 --icp 0.21e-6
 ```
 
 The capacitance scales with Icp x Kvco and R with its inverse, so the area
-has a minimum where the two are about equal, near Icp x Kvco = 0.25 to
-1 uA GHz/V. At Icp = 1 uA, |Kvco| = 235 MHz/V and N = 32 it gives C1 = 4 pF,
-C2 = 0.31 pF and R = 369 kOhm, about 14 % of a tile with MOS caps. The same
-procedure applied to sun_pll's numbers needs 27 pF.
+has a minimum where the two are about equal. With the numbers of the typical
+corner it asks for C1 = 2.15 pF, C2 = 0.17 pF and R = 690 kOhm, at 400 kHz.
+The filter as built has 3.9 pF and 484 kOhm, and VCTRL carries 0.33 pF, more
+than half of it not from the MiM. The crossover is 289 kHz.
 
 # What
 
 | What                     | Cell/Name                                     |
 |:-------------------------|:----------------------------------------------|
 | PLL, the core            | design/REY_PLL_SKY130A/REY_PLL.sch, .mag, .py |
+| Layout blocks            | design/REY_PLL_SKY130A/REY_PLL_{RING,DIVB,PFDC,LPF,CP,ROSC_BIAS,ROSC_STAGE}.py |
 | Tiny Tapeout tile        | design/REY_PLL_SKY130A/tt_um_rey_pll_wulffern.sch, .mag |
 | Schematic generator      | py/gen_pll.py                                 |
 | Wrapper generator        | py/gen_tt_um.py                               |
@@ -255,7 +262,7 @@ procedure applied to sun_pll's numbers needs 27 pF.
 | Startup testbench        | sim/REY_PLL_ROSC/startup.spi                  |
 | Ring only testbench      | sim/REY_PLL_ROSC/iext.spi                     |
 | Loop filter unit cells   | cic/lpf.json, design/REY_PLL_SKY130A/REYPLL_RCU.mag |
-| Layout plan              | plans/LAYOUT.md                               |
+| Floorplan and sizes      | plans/LAYOUT.md                               |
 
 # Simulation
 
@@ -288,8 +295,6 @@ inside the VCTRL range at every temperature and supply:
 | Ksf     | 3..5                             |
 | Kfs     | 0..7                             |
 
-At VCTRL = 0 the frequency is almost flat over temperature (Ktt, code 3 of
-the previous 46 kOhm variant: 555 / 565 / 571 MHz at -40 / 27 / 125 C).
 The startup turns off in every corner (XST at most 20 mV), and `startup.spi`
 starts the bias from a 10 us and a 100 ns supply ramp at codes 0 and 7 in
 the five extreme corners. Open: the MPB mirror has only 39 mV of headroom at
@@ -342,15 +347,19 @@ LVS matches. The filter is 8 cells, 15 % of a tile, see
 [plans/LAYOUT.md](plans/LAYOUT.md). The first of them is REYPLL_RCUS, with the
 MiM split in 289 fF for C1 and 152 fF for C2.
 
-# Signal interface (REY_PLL_ROSC)
+# Signal interface
 
 | Signal      | Direction | Domain  | Description                                        |
 |:------------|:---------:|:-------:|:---------------------------------------------------|
 | VDD_1V8     | Input     | VDD_1V8 | Supply                                             |
 | VSS         | Input     | Ground  |                                                    |
+| PWRUP_1V8   | Input     | VDD_1V8 | Power up. Low parks VCTRL at VDD_1V8               |
+| CK_REF      | Input     | VDD_1V8 | Reference, 8 MHz                                   |
 | TRIM0..2    | Input     | VDD_1V8 | Bias trim, higher code gives a higher frequency    |
-| VCTRL       | Input     | VDD_1V8 | Frequency control, f falls as VCTRL rises          |
-| CK          | Output    | VDD_1V8 | Oscillator output                                  |
+| OLH         | Input     | VDD_1V8 | Open loop, VCTRL to VDD_1V8 (slowest)              |
+| OLL         | Input     | VDD_1V8 | Open loop, VCTRL to VSS (fastest)                  |
+| CK          | Output    | VDD_1V8 | Oscillator output, 128 MHz at lock. The divider is on it too, so take a loaded clock from CKO0 |
+| CKO0..4     | Output    | VDD_1V8 | Buffered CK, CK/2, CK/4, CK/8 and CK/16            |
 
 # Key parameters
 
@@ -361,3 +370,4 @@ MiM split in 289 fF for C1 and 152 fF for C2.
 | Temperature         | -40     | 27              | 125     | C     |
 | Output frequency    |         | 128             |         | MHz   |
 | Reference frequency |         | 8               |         | MHz   |
+| Size of the core    |         | 133.2 x 95.1    |         | um    |

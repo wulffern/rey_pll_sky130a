@@ -52,8 +52,9 @@ These runs loaded each CKO pin with 30 fF. `tran.spi` does not.
 
 **The ripple** has two parts. One is at the oscillator's own rate and there
 all the time, about 16 mV at fs, -40 C, 1.9 V: the ring couples to VCTRL.
-The other is the pump, once per reference cycle. The first N = 16 pump had its switches at VCTRL and gave 31 mV at fs,
--40 C, 1.9 V, over the limit. With the switches at the rails it is 26 mV.
+The other is the pump, once per reference cycle. At fs, -40 C, 1.9 V the two
+give 26 mV. With the pump's switches at VCTRL, and not at the rails, it was
+31 mV, over the limit.
 
 **Accuracy.** The runs use gear integration with a 40 ps step. The two worst
 corners were repeated with trapezoidal and 20 ps: fs, -40 C, 1.7 V gives

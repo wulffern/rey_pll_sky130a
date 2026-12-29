@@ -61,50 +61,14 @@ Worth knowing:
 DRC is magic. KLayout DRC was run on the core and the wrapper, which hold
 every block.
 
-The N = 16 work is `d28c42d` to `e6d7625`. Earlier commits:
+Where to look in the history:
 
-- `e02d2d0` REY_PLL_PFD as two mirrored columns
-- `79468c7` Top re-floorplanned to fit one Tiny Tapeout tile
-- `17a33aa` Tiny Tapeout wrapper tt_um_rey_pll_wulffern, generated
-- `73553c6` Wrap-up: docs as built, testbenches for both views, extracted
-  core does not lock
-- `de712a4` Lock at 128 MHz: feedback from CK/16, layout clean again
-- `7756f46` Docs: every design schematic on the page, redrawn; all 21
-  corners lock
-- `790cf7c` `make lpe` runs through (local netgen setup), and the commit
-  after it: the setup through `NETGENSETUP`
-- tech_sky130A `f817410` lpe, lper: the netgen check reads NETGENSETUP,
-  like lvs
-- cicpy, branch `fix/route-pad-spacing`: `236cb50` Edge pins: narrowpin,
-  and a jog on the pin's own layer, and `1f47dc6` Schematics: labels the
-  right way up, a frame, room for port names
-
-## How the size was met
-
-This is the history of the previous layout. How the present one is put
-together is in `LAYOUT.md`.
-
-The first top was 209 x 155 um, against a tile of 161 x 111.52. The
-decision (user, 2026-11-10) was "squeeze, taps last": stay on a 1x1 tile,
-first make the changes that leave the circuit alone, measure, and drop
-divider taps only if it is still short.
-
-Without touching the circuit:
-
-- the blocks of the top row lost their own rings. Their supply rails run
-  along their tops and are strapped on M4 to the top's two M1 rings
-- PFD as two mirrored columns with directed routes, 19.94 x 40.40
-- one row over the oscillator, PFD | CTRL | CP | DIVN | LPF, 1.6 um
-  between blocks, a 6 um channel between the rows
-
-It was still short: with ten divider stages the row was 162.8 um against
-about 151 inside the rings. So the divider went from ten flops and eight
-taps to six flops and four taps (CK/8 to CK/64). This changed the circuit
-and the pins. Since December it is four flops and five taps, CK to CK/16.
-
-An earlier version of this file listed "ROSC_BIAS rebuilt to the stages'
-height: 800 um2" among the savings. That saving did not exist, and it
-was not needed.
+- `741199f` the layout from the schematics and the sidecars alone
+- `296ef0b` the layout with the 8 um rey_tr cells
+- `d28c42d` to `e6d7625` the N = 16 loop. `64c6717` is the last commit with
+  the previous layout, the one that was simulated
+- `de712a4` lock at 128 MHz, feedback from CK/16
+- `17a33aa` the Tiny Tapeout wrapper
 
 ## The wrapper
 
@@ -156,7 +120,7 @@ node (N6, which also drives the buffer, 12.8 fF):
 - 7.4 fF is inside the stages (REY_PLL_ROSC_STAGE extracted alone: the
   input A 4.65 fF, the output Y 2.75 fF). 1.0 fF of each stage is A to
   Y, input to output of an inverter, so it counts about twice
-- 2.7 fF is the routing between the stages in REY_PLL_ROSC
+- 2.7 fF is the routing between the stages
 
 With the same current and 2.4 times slower, the devices' own load on a
 ring node comes to about 7 fF, and the wiring more than doubles it. The
@@ -210,7 +174,7 @@ oscillator's slowest is 274 MHz.
    The workaround: `work/netgen_lpe_setup.tcl` sources the PDK setup and
    turns series merging off for `res_high_po`, and `work/Makefile` has
    `lpe: NETGENSETUP = netgen_lpe_setup.tcl`. Every resistor segment is
-   then matched one to one (456 devices on both sides, match unique);
+   then matched one to one (390 devices on both sides, match unique);
    `make lvs` keeps the PDK setup. The shared `tech/make/core.make` reads
    `NETGENSETUP` in the `lpe` and `lper` checks since tech_sky130A
    `f817410` (it had the PDK path written out), and its troubleshooting
@@ -233,17 +197,12 @@ oscillator's slowest is 274 MHz.
    the 100 ns ramp, at the same VG (0.766 V). Code 7 agrees between
    the ramps (15.5 ns).
 5. **Simulate the new layout.** `make lpe CELL=REY_PLL`, then
-   `./corners.sh Lay` in `sim/REY_PLL`. The inner nets may have other names
-   in the extracted netlist, see PROBE in `tran.spi`. The trim codes may
-   move too.
-6. **Old schematics.** `REY_PLL_CP_N_CP`, `REY_PLL_CP_P_CP`,
-   `REY_PLL_ROSC_N_*`, `REY_PLL_ROSC_P_*`,
-   `REY_PLL_ROSC_R_FIX` and `REY_PLL_ROSC_R_TRIM` are group schematics of
-   earlier layouts. Nothing writes or reads them now. Left in place.
+   `./corners.sh Lay` in `sim/REY_PLL`. The names at PROBE in `tran.spi` are
+   those of the new extraction. The trim codes may move.
 
 ## Schematics and documentation
 
-`info.yaml` lists the 14 schematics of the design under `doc`. The
+`info.yaml` lists the 17 schematics of the design under `doc`. The
 documentation workflow (`.github/workflows/docs.yaml`, jnw-actions) draws
 each one with xschem and puts `design/REY_PLL_SKY130A/<cell>.md` over it,
 and puts `sim/REY_PLL/README.md` and `sim/REY_PLL_ROSC/README.md` on the
@@ -263,9 +222,7 @@ xschem. What makes them readable is in cicpy `eda/schgen.py`:
 - `port_row` spaces the ports by the length of their names
 
 To check that a change to a drawing is only that: netlist every `.sch`
-before and after (`xschem -n -s -q --no_x`, LVS flavour) and compare. The
-64 netlists were identical over the redraw.
-
+before and after (`xschem -n -s -q --no_x`, LVS flavour) and compare.
 
 ## How to build
 
@@ -285,7 +242,7 @@ reads the core's ports):
     make ant CELL=tt_um_rey_pll_wulffern
 
 - Read LVS as the "Final result:" line of `work/lvs/<CELL>_lvs.log`. The
-  16 "Netlists match uniquely with port errors" lines above it are the
+  "Netlists match uniquely with port errors" lines above it are the
   device cells and have always been there.
 - xschem netlisting is intermittent. If LVS fails at readnet, or
   `cdl/<CELL>.spice` is missing, run `make cdl CELL=...` again.
@@ -333,17 +290,23 @@ above is from the CK period (tck) in the logs.
   groups, then route further up.
 - No absolute coordinates or routes. Every path is anchored to a pin, a
   channel track, a ring or a whole number of PITCH from one.
-- Supplies are routed by hand (`paths` to `rail_*`), not by the recipe.
+- Always two cuts in a via, straight wires, no notches.
+- Supplies are routed by hand (`paths` to the rings), not by the recipe.
 - When an automatic route causes a DRC error, fix cicpy rather than
-  patching the design. Rerun the cicpy unit tests (143) and check that
-  REY_LDO stays clean afterwards.
+  patching the design. Rerun the cicpy unit tests and `make parity`, and
+  check that REY_LDO stays clean afterwards.
+- One sidecar per block. Cells are grouped by the group name of their
+  instances, and the name is given in the schematic.
 - Commit and push at milestones, and keep the docs up to date.
 
 ## Gotchas found so far
 
-- The rey_tr cells stand 0.75 um past their box, the stage guards 0.44 um
-  and the pmos guards 0.4-0.7 um. Abutting blocks can short VDD to VSS.
-  `xspace=1.6` between blocks fixes it; two n-wells need 2.6.
+- The wells stand outside the boxes of the blocks, so two blocks with an
+  n-well at the same edge need more room between them: `GAP` and `WELLGAP`
+  in `REY_PLL.py`.
+- Two via stacks side by side need 1.3 um from centre to centre, since a
+  flat pad is 0.96 um wide. The tall via (`TALL`, two cuts on top of each
+  other) fits where that is too much.
 - li->M5 stacks need the M4/M5 area rule. cicpy `Cut` grows the
   intermediate metal pads square to min area.
 - A top-level render needs a GDS. A `.cic` from a build still in progress
@@ -353,8 +316,6 @@ above is from the CK period (tck) in the logs.
   own met1. The wrapper's straps are as wide as their pads.
 - TT precheck refuses a power pin with an nwell port (from lelo_temp), so
   the core stands in from the west edge.
-- `checkroutes` reports XA1/CKB shorted to XA1/CKN in every flop. That is
-  the checker, not the layout: LVS matches.
 - The REY_LDO working tree has regenerated files that are not committed.
   Leave them for the user.
 
@@ -369,12 +330,3 @@ above is from the CK period (tck) in the logs.
 - `cic/lpf.json` is the source of the filter's unit cells, REYPLL_RCU and
   REYPLL_RCUS.
 - `py/gen_tt_um.py` is the wrapper generator.
-- cicpy changes (branch `fix/route-pad-spacing`):
-  - `core/layoutcell.py`: promoteInstancePort with offset/jog,
-    promoteRailPort and rail cut reuse.
-  - `core/cut.py`: pad growth.
-  - `core/rules.py`: getArea.
-  - `core/sidecarcell.py`: the single-row channel.
-  - `cic.py`: the `--tech` option.
-  - `eda/schgen.py` and `printer/xschemprinter.py`: how the schematics are
-    drawn, see "Schematics and documentation".

@@ -15,7 +15,8 @@ doc:
   # the Schematics page is design/REY_PLL_SKY130A/<cell>.md, and a cell
   # with a sim/<cell>/README.md gets that on the Simulations page.
   # Not listed: the REY_PLL_*_BLK_*, *_N_*, *_P_* and *_R_* schematics,
-  # which cicpy writes for the layout groups, the two empty resistor tap
+  # which cicpy writes for the layout groups, the layout's own blocks
+  # REY_PLL_RING, REY_PLL_DIVB and REY_PLL_PFDC, the two empty resistor tap
   # cells, and REY_PLL_ROSC_IEXT, the flat ring of sim/REY_PLL_ROSC/iext.spi
   libraries:
     REY_PLL_SKY130A:
