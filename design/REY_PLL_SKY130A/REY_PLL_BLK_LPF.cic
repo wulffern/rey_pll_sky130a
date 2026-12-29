@@ -1223,7 +1223,7 @@
             "cellgroups": [
                 {
                     "class": "CellGroup",
-                    "name": "lpf",
+                    "name": "main",
                     "bbox": {
                         "x1": 0,
                         "y1": 0,

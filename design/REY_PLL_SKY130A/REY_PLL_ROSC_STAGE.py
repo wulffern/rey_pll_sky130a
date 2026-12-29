@@ -56,6 +56,9 @@ class REY_PLL_ROSC_STAGE(SidecarCell):
         order = ['xin']
         blocked = [("VSS", "source and bulk; the guard carries it")]
 
+    rows = [[n_st],
+            [p_st]]
+
     supplies = [
         {"net": "VDD_1V8", "ring": "t", "strap": "top", "pin_strap": True},
         {"net": "VSS", "ring": "b", "strap": "bottom", "pin_strap": True},
@@ -64,7 +67,3 @@ class REY_PLL_ROSC_STAGE(SidecarCell):
     #- A and Y cross between the rows, a track each
     channel = 6.5 * PITCH
     routes = [{"net": "A", "track": 0}, {"net": "Y", "track": 2, "drops": [[p_st, "M2", "right"]]}]
-
-
-REY_PLL_ROSC_STAGE.rows = [[REY_PLL_ROSC_STAGE.n_st],
-                           [REY_PLL_ROSC_STAGE.p_st]]

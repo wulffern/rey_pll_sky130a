@@ -1373,7 +1373,7 @@
             "cellgroups": [
                 {
                     "class": "CellGroup",
-                    "name": "cp",
+                    "name": "main",
                     "bbox": {
                         "x1": 0,
                         "y1": 0,

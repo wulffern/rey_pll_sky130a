@@ -68,6 +68,9 @@ class REY_PLL_CP(SidecarCell):
         match = r'^xmn[lk]$'
         order = ['xmnk', 'xmnl']
 
+    rows = [[n_sink, n_park],
+            [p_src, p_ref]]
+
     supplies = [
         {"net": "VDD_1V8", "ring": "t", "strap": "top", "pin_strap": True},
         {"net": "VSS", "ring": "b", "strap": "bottom", "pin_strap": True},
@@ -114,7 +117,3 @@ class REY_PLL_CP(SidecarCell):
             layout.promoteInstancePort(net, rf"^{inst}$", side, lay)
         layout.promoteRailPort("VCTRL", "bottom", "M5", center=True)
         layout.promoteRailPort("VBP", "bottom", "M5", center=True)
-
-
-REY_PLL_CP.rows = [[REY_PLL_CP.n_sink, REY_PLL_CP.n_park],
-                   [REY_PLL_CP.p_src, REY_PLL_CP.p_ref]]

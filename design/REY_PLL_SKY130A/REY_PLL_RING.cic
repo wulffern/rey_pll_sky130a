@@ -1076,57 +1076,6 @@
                 "instances": [
                     {
                         "class": "",
-                        "name": "xblk_stg0",
-                        "nodes": [
-                            "N0",
-                            "N6",
-                            "VBP",
-                            "VCTRL",
-                            "VDD_1V8",
-                            "VSS"
-                        ],
-                        "properties": {},
-                        "subcktName": "REY_PLL_RING_BLK_STG0",
-                        "groupName": "xblk_stg0",
-                        "deviceName": "",
-                        "groupTag": ""
-                    },
-                    {
-                        "class": "",
-                        "name": "xblk_stg1",
-                        "nodes": [
-                            "N0",
-                            "N1",
-                            "VBP",
-                            "VCTRL",
-                            "VDD_1V8",
-                            "VSS"
-                        ],
-                        "properties": {},
-                        "subcktName": "REY_PLL_RING_BLK_STG1",
-                        "groupName": "xblk_stg1",
-                        "deviceName": "",
-                        "groupTag": ""
-                    },
-                    {
-                        "class": "",
-                        "name": "xblk_stg2",
-                        "nodes": [
-                            "N1",
-                            "N2",
-                            "VBP",
-                            "VCTRL",
-                            "VDD_1V8",
-                            "VSS"
-                        ],
-                        "properties": {},
-                        "subcktName": "REY_PLL_RING_BLK_STG2",
-                        "groupName": "xblk_stg2",
-                        "deviceName": "",
-                        "groupTag": ""
-                    },
-                    {
-                        "class": "",
                         "name": "xblk_stg3",
                         "nodes": [
                             "N2",
@@ -1161,6 +1110,23 @@
                     },
                     {
                         "class": "",
+                        "name": "xblk_stg2",
+                        "nodes": [
+                            "N1",
+                            "N2",
+                            "VBP",
+                            "VCTRL",
+                            "VDD_1V8",
+                            "VSS"
+                        ],
+                        "properties": {},
+                        "subcktName": "REY_PLL_RING_BLK_STG2",
+                        "groupName": "xblk_stg2",
+                        "deviceName": "",
+                        "groupTag": ""
+                    },
+                    {
+                        "class": "",
                         "name": "xblk_stg5",
                         "nodes": [
                             "N4",
@@ -1178,6 +1144,23 @@
                     },
                     {
                         "class": "",
+                        "name": "xblk_stg1",
+                        "nodes": [
+                            "N0",
+                            "N1",
+                            "VBP",
+                            "VCTRL",
+                            "VDD_1V8",
+                            "VSS"
+                        ],
+                        "properties": {},
+                        "subcktName": "REY_PLL_RING_BLK_STG1",
+                        "groupName": "xblk_stg1",
+                        "deviceName": "",
+                        "groupTag": ""
+                    },
+                    {
+                        "class": "",
                         "name": "xblk_stg6",
                         "nodes": [
                             "N5",
@@ -1190,6 +1173,23 @@
                         "properties": {},
                         "subcktName": "REY_PLL_RING_BLK_STG6",
                         "groupName": "xblk_stg6",
+                        "deviceName": "",
+                        "groupTag": ""
+                    },
+                    {
+                        "class": "",
+                        "name": "xblk_stg0",
+                        "nodes": [
+                            "N0",
+                            "N6",
+                            "VBP",
+                            "VCTRL",
+                            "VDD_1V8",
+                            "VSS"
+                        ],
+                        "properties": {},
+                        "subcktName": "REY_PLL_RING_BLK_STG0",
+                        "groupName": "xblk_stg0",
                         "deviceName": "",
                         "groupTag": ""
                     }

@@ -250,7 +250,7 @@ reads the core's ports):
   mag` for ROSC_STAGE, ROSC_BIAS, CP, LPF and REY_PLL, in that order.
 - The layout comes from the schematics and the sidecars alone. The place of
   a cell in RING, DIVB and PFDC is its instance name, see `LAYOUT.md`.
-- Needs cicpy `54524d1` or later. The rules are those of the shared
+- Needs cicpy `acd0ca6` or later. The rules are those of the shared
   `tech_sky130A`. `cic/sky130.tech` is only for `make cic`.
 - To locate a magic DRC error, write a tcl script with `drc listall why`.
   The extraction is in `lvs/<CELL>.spi`.

@@ -1273,7 +1273,7 @@
             "cellgroups": [
                 {
                     "class": "CellGroup",
-                    "name": "stg4",
+                    "name": "main",
                     "bbox": {
                         "x1": 0,
                         "y1": 0,
