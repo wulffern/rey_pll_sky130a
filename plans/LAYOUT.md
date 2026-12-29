@@ -6,7 +6,7 @@ A 1x1 tile is 161 x 111.52 um (17 950 um2), see
 `design/REY_PLL_SKY130A/tt_block_1x1_pg.def` (from lelo_temp_sky130a). We
 follow lelo_temp's recipe:
 
-- the core, REY_PLL, is laid out to fit the tile, 156.96 x 106.92 um, with
+- the core, REY_PLL, is laid out to fit the tile, 133.3 x 95.1 um, with
   its own supply rings and every tile pin on a met4 riser at its top edge
 - the wrapper `tt_um_rey_pll_wulffern` is GENERATED, layout and schematic,
   by [py/gen_tt_um.py](../py/gen_tt_um.py) from the DEF and the core's
@@ -15,7 +15,7 @@ follow lelo_temp's recipe:
       python3 py/gen_tt_um.py design/REY_PLL_SKY130A
 
   It adds the two west met4 power rails (VDPWR x 0 to 2.0 um, VGND 2.4 to
-  4.4 um, full height) with via stacks onto the core's rings, the signal
+  4.4 um, full height) and joins them to the core's rings, the signal
   routes to the met4 port pads on the top edge, an antenna diode on every
   input, and a tie-low through res_generic_m4 on every pad the PLL does
   not drive
@@ -119,38 +119,37 @@ the bottom plate parasitic does not couple VCTRL to VSS. In cicpy names the
 CAPX1 plates are M4 (A, bottom) and M5 (B, top), see REY_LDO's `_Caps`,
 which also draws the bank as a comb.
 
-## Floorplan, as built (2026-11-11)
+## Floorplan, as built (2026-12-29)
 
-Every cell is a cicpy sidecar (`design/REY_PLL_SKY130A/<CELL>.py`) or
-directed routes written by `py/gen_pll.py` into `cic/pll.json`; each file's
-own header describes its floorplan. Hierarchical: a block is laid out,
-routed and checked on its own, and the level over it places finished blocks
-and routes only between them. No sidecar holds a coordinate.
+The layout has a hierarchy of its own, since the blocks of the schematic do
+not fit together well. `py/gen_pll.py` writes it to `cic/REY_PLL_lay.spi`
+from the same instances as the schematics, and LVS compares the two. A block
+is laid out, routed and checked on its own, and the level over it places
+finished blocks and routes only between them. No sidecar holds a coordinate.
 
 ```
 tt_um_rey_pll_wulffern   161 x 111.52     rails west, pads on the top edge
-  REY_PLL                156.96 x 106.92  mirrored in x, 2.66 um from the west edge
-    top row:     PFD | CTRL | CP | DIVN | LPF
-    channel:     6 um, eight M3 tracks (CK, VBP, VCTRL, VLPFZ)
-    bottom row:  ROSC = bias | dig | stg0 stg6 stg1 stg5 stg2 stg4 stg3
+  REY_PLL                133.3 x 95.1     4.4 um from the west edge
+    RING                  | DIVB | PFDC |
+    ----------------------|-------------| LPF
+    ROSC_BIAS             | CP          |
 ```
 
-| Cell               | Size (um)       | Content                                      |
-|:-------------------|:----------------|:---------------------------------------------|
-| REY_PLL            | 156.96 x 106.92 | two M1 rings round the whole, VSS inside VDD_1V8 |
-| REY_PLL_ROSC       | 150.78 x 43.66  | seven interleaved stages, bias, output buffer |
-| REY_PLL_ROSC_BIAS  | 74.96 x 36.80   | Vgs/R bias, trim ladder and switches         |
-| REY_PLL_ROSC_STAGE | 8.96 x 40.60    | one ring stage                               |
-| REY_PLL_LPF        | 66.04 x 45.28   | seven REYPLL_RCU and a REYPLL_RCUS (16 x 20.8 each) |
-| REY_PLL_DIVN       | 30.72 x 50.16   | two columns of two flops with their tap buffers, CK's buffer in a third |
-| REY_PLL_PFD        | 19.94 x 40.40   | two mirrored columns                         |
-| REY_PLL_CP         | 16.96 x 46.60   | NMOS under PMOS                              |
-| REY_PLL_CTRL       | 9.90 x 26.72    | one column                                   |
+| Cell               | Size (um)     | Made by          | Content                              |
+|:-------------------|:--------------|:-----------------|:-------------------------------------|
+| REY_PLL            | 133.3 x 95.1  | sidecar          | two rings round the whole, VSS on locali and VDD_1V8 on met1 over it |
+| REY_PLL_RING       | 57.0 x 43.5   | sidecar          | the seven stages, in the order 3 4 2 5 1 6 0 |
+| REY_PLL_ROSC_STAGE | 9.0 x 40.5    | sidecar          | one ring stage                       |
+| REY_PLL_ROSC_BIAS  | 75.1 x 36.8   | sidecar          | Vgs/R bias, trim ladder and switches |
+| REY_PLL_CP         | 17.0 x 46.6   | sidecar          | NMOS under PMOS                      |
+| REY_PLL_DIVB       | 17.0 x 39.5   | `cic/pll.json`   | the oscillator's output buffer and the divider |
+| REY_PLL_PFDC       | 17.0 x 39.5   | `cic/pll.json`   | the phase detector and the control logic |
+| REY_PLL_LPF        | 34.0 x 86.9   | `cic/pll.json`   | seven REYPLL_RCU and a REYPLL_RCUS, 2 x 4 |
 
-The blocks of the top row carry no rings of their own: their supply rails
-run along their tops and are strapped to the top's rings on M4. They stand
-1.6 um apart (the cells' wells and implants reach 0.4 to 0.75 um past their
-boxes), the pump 2.6 um from CTRL (n-well to n-well).
+The blocks are placed in pairs of the same height, not in rows: the pump is
+high and the logic over it is low, the bias is low and the ring over it is
+high. The filter fills the right side. Neighbouring stages share a guard
+ring, and so do the two columns of a logic block.
 
 Changes the layout forced on the schematic:
 
@@ -165,7 +164,8 @@ Checks: every cell is clean in magic DRC and LVS ("Circuits match
 uniquely"); REY_PLL and the wrapper are also clean in KLayout DRC, and the
 wrapper in the antenna check.
 
-The extracted core does not reach 512 MHz. The wiring on the ring nodes
+The previous layout, extracted, does not reach 512 MHz, and this one has not
+been simulated. The wiring on the ring nodes
 (about 10 fF each, 7.4 fF of it inside a stage) slows the oscillator 2.4
 times, to 265 MHz at trim code 3, so the loop is closed at 128 MHz
 (N = 16), with the pump and the filter retuned for it. The first plan was to extract the

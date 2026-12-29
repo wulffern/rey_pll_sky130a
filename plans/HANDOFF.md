@@ -1,6 +1,12 @@
-# REY_PLL handoff (2026-12-28)
+# REY_PLL handoff (2026-12-29)
 
 ## Where it stands
+
+**The layout is new since 2026-12-29 and has not been simulated.** It uses
+the 8 um rey_tr cells, which have their supply in the guard rings, and the
+core went from 156.96 x 106.92 to 133.3 x 95.1 um. It is DRC, LVS and
+antenna clean, and `make lpe` runs. Every extracted number in this file, in
+`README.md` and in `sim/` is from the previous layout, `64c6717`.
 
 The PLL fits one Tiny Tapeout tile, and the core and the wrapper check
 clean. **The loop is closed at 128 MHz (N = 16), not 512**: the extracted
@@ -40,18 +46,17 @@ Worth knowing:
 - A line in `~/.spiceinit`, `optran 0 0 0 100p 2n 0`, gives wrong dc
   operating points. Use `ngspice -n` for `.op` and `.dc`.
 
-| Cell                   | Size (um)       | DRC | KLayout DRC | LVS   | Antenna |
-|:-----------------------|:----------------|:----|:------------|:------|:--------|
+| Cell                   | Size (um)       | DRC | KLayout DRC | LVS   | Antenna  |
+|:-----------------------|:----------------|:----|:------------|:------|:---------|
 | tt_um_rey_pll_wulffern | 161 x 111.52    | OK  | OK          | match | 0 errors |
-| REY_PLL (core)         | 156.96 x 106.92 | OK  | OK          | match |         |
-| REY_PLL_ROSC           | 150.78 x 43.66  | OK  |             | match |         |
-| REY_PLL_ROSC_BIAS      | 74.96 x 36.80   | OK  |             | match |         |
-| REY_PLL_ROSC_STAGE     | 8.96 x 40.60    | OK  |             | match |         |
-| REY_PLL_LPF            | 66.04 x 45.28   | OK  |             | match |         |
-| REY_PLL_DIVN           | 30.72 x 50.16   | OK  |             | match |         |
-| REY_PLL_PFD            | 19.94 x 40.40   | OK  |             | match |         |
-| REY_PLL_CP             | 16.96 x 46.60   | OK  |             | match |         |
-| REY_PLL_CTRL           | 9.90 x 26.72    | OK  |             | match |         |
+| REY_PLL (core)         | 133.3 x 95.1    | OK  | OK          | match |          |
+| REY_PLL_RING           | 57.0 x 43.5     | OK  |             | match |          |
+| REY_PLL_ROSC_STAGE     | 9.0 x 40.5      | OK  |             | match |          |
+| REY_PLL_ROSC_BIAS      | 75.1 x 36.8     | OK  |             | match |          |
+| REY_PLL_CP             | 17.0 x 46.6     | OK  |             | match |          |
+| REY_PLL_DIVB           | 17.0 x 39.5     | OK  |             | match |          |
+| REY_PLL_PFDC           | 17.0 x 39.5     | OK  |             | match |          |
+| REY_PLL_LPF            | 34.0 x 86.9     | OK  |             | match |          |
 
 DRC is magic. KLayout DRC was run on the core and the wrapper, which hold
 every block.
@@ -75,6 +80,9 @@ The N = 16 work is `d28c42d` to `e6d7625`. Earlier commits:
   right way up, a frame, room for port names
 
 ## How the size was met
+
+This is the history of the previous layout. How the present one is put
+together is in `LAYOUT.md`.
 
 The first top was 209 x 155 um, against a tile of 161 x 111.52. The
 decision (user, 2026-11-10) was "squeeze, taps last": stay on a 1x1 tile,
@@ -103,11 +111,13 @@ was not needed.
 `py/gen_tt_um.py` writes `tt_um_rey_pll_wulffern.mag` and `.sch` from one
 set of tables (PINS, ROUTES, TIED), the DEF and the core's ports.
 
-- The core is used mirrored in x, 2.66 um from the west edge, so its ring
-  columns face the wrapper's rails (VDPWR x 0 to 2.0, VGND 2.4 to 4.4 um).
-  Each rail has one met1 to met4 pad onto its ring.
-- Each route: the core's met4 riser, a met3 track under the pads, a met4
-  drop into the pad. Inputs get a `diode_pw2nd_05v5` at the pad.
+- The core stands 4.4 um from the west edge, right beside the VGND rail.
+  Its two rings lie on each other, VSS on locali and VDD_1V8 on met1. VGND
+  runs into VSS all along the edge, on locali. VDPWR goes over to VDD_1V8
+  on met2, in six places.
+- Each route: the core's met4 riser, a met3 track in the band over the
+  core, a met4 drop into the pad. The script finds the order of the tracks.
+  Inputs get a `diode_pw2nd_05v5` at the pad.
 - Pin choices made without asking, change them in ROUTES if wanted:
   OLH on ui_in[4], OLL on ui_in[5].
 - uio_oe[7:0], uio_out[7:0] and uo_out[7:5] are tied to VGND, each through
@@ -173,9 +183,11 @@ none started:
    again.
 2. Five stages, not seven: 1.4 times, and two stage columns of room.
 
-Whatever the choice: extract and sweep the oscillator (`make lpe
-CELL=REY_PLL_ROSC` in `work/`, `cicsim run ... tran Lay ...` in
-`sim/REY_PLL_ROSC`) before the top is rebuilt.
+Whatever the choice: extract and sweep the oscillator before the top is
+rebuilt. The layout has no REY_PLL_ROSC any more: its parts are
+REY_PLL_RING, REY_PLL_ROSC_BIAS and the buffer in REY_PLL_DIVB. So
+`sim/REY_PLL_ROSC` has no extracted view until it gets a netlist of those
+three. The extracted core gives the same frequencies with OLH and OLL.
 
 The schematic corner results in `sim/REY_PLL/results` (not in git) are
 from the N = 64 schematic. The schematic view cannot lock at N = 16: its
@@ -220,15 +232,12 @@ oscillator's slowest is 274 MHz.
    22.5 ns per 10 periods with the 10 us supply ramp and 28.7 ns with
    the 100 ns ramp, at the same VG (0.766 V). Code 7 agrees between
    the ramps (15.5 ns).
-5. **REY_PLL_ROSC_STAGE does not rebuild to the committed layout.** `make
-   mag CELL=REY_PLL_ROSC_STAGE` with cicpy as it is now writes a stage that
-   differs from the committed one (a 0.03 um shorter met2 on Y, some vias
-   gone), and REY_PLL_ROSC and its stage groups follow. The committed
-   layouts are the checked and extracted ones and were kept. `make mag
-   CELL=REY_PLL` does not rebuild the stage. If the stage is rebuilt, run
-   DRC, LVS and the extraction on it again.
+5. **Simulate the new layout.** `make lpe CELL=REY_PLL`, then
+   `./corners.sh Lay` in `sim/REY_PLL`. The inner nets may have other names
+   in the extracted netlist, see PROBE in `tran.spi`. The trim codes may
+   move too.
 6. **Old schematics.** `REY_PLL_CP_N_CP`, `REY_PLL_CP_P_CP`,
-   `REY_PLL_ROSC_DIG`, `REY_PLL_ROSC_N_*`, `REY_PLL_ROSC_P_*`,
+   `REY_PLL_ROSC_N_*`, `REY_PLL_ROSC_P_*`,
    `REY_PLL_ROSC_R_FIX` and `REY_PLL_ROSC_R_TRIM` are group schematics of
    earlier layouts. Nothing writes or reads them now. Left in place.
 
@@ -262,13 +271,14 @@ before and after (`xschem -n -s -q --no_x`, LVS flavour) and compare. The
 
 Generators, from the repository root:
 
-    python3 py/gen_pll.py design/REY_PLL_SKY130A      # blocks and top schematic
+    python3 py/gen_rosc.py design/REY_PLL_SKY130A     # the oscillator's schematic
+    python3 py/gen_pll.py design/REY_PLL_SKY130A      # the other schematics, and cic/
     python3 py/gen_tt_um.py design/REY_PLL_SKY130A    # the wrapper
 
-Then in `work/`:
+Then in `work/` (the wrapper's generator comes after `make layout`, since it
+reads the core's ports):
 
-    make cic                  # unit cells and digital blocks from cic/*.json
-    make mag CELL=REY_PLL     # about 5 min for the top
+    make layout               # every block and the top
     make drc CELL=REY_PLL
     make gds cdl lvs CELL=REY_PLL
     make kdrc CELL=REY_PLL
@@ -279,9 +289,12 @@ Then in `work/`:
   device cells and have always been there.
 - xschem netlisting is intermittent. If LVS fails at readnet, or
   `cdl/<CELL>.spice` is missing, run `make cdl CELL=...` again.
-- `work/Makefile` adds `mag: OPT += --tech ../cic/sky130A.tech`. That is a
-  **local** copy of the tech file with `"area": 2400` on M4/M5. Never edit
-  the shared `aicex/ip/tech_sky130A`.
+- `make layout` is `make cic` (unit cells, logic and filter), `make mag` for
+  each analog block, and `make top`, which places REY_PLL from
+  `cic/REY_PLL_lay.spi`. Do not use `make mag CELL=REY_PLL`: it would take
+  the hierarchy of the schematic.
+- Needs cicpy `8816e36` or later. The rules are those of the shared
+  `tech_sky130A`. `cic/sky130.tech` is only for `make cic`.
 - To locate a magic DRC error, write a tcl script with `drc listall why`.
   The extraction is in `lvs/<CELL>.spi`.
 - `make mag` rewrites the timestamp of every `.mag` it touches. Restore
@@ -347,17 +360,17 @@ above is from the CK period (tck) in the logs.
 
 ## Key files
 
-- `design/REY_PLL_SKY130A/REY_PLL.py` is the top: the rows, the rings in
-  beforeRoute, the PFD/CTRL->CP, CK_FB, channel and supply paths, and the
-  pins' risers to the top edge in afterRoute.
-- `design/REY_PLL_SKY130A/REY_PLL_ROSC.py`, `REY_PLL_ROSC_BIAS.py`,
+- `design/REY_PLL_SKY130A/REY_PLL.py` is the top: the pairs of blocks, the
+  paths between them, the supply rings, and the pins' risers to the top
+  edge.
+- `design/REY_PLL_SKY130A/REY_PLL_RING.py`, `REY_PLL_ROSC_BIAS.py`,
   `REY_PLL_ROSC_STAGE.py` and `REY_PLL_CP.py` are the analog blocks.
-- `py/gen_pll.py` is the generator. `pfd_layout`, `divn_layout`,
-  `ctrl_layout` and `lpf_layout` write the routes into `cic/pll.json`.
+- `py/gen_pll.py` is the generator. `divb` and `pfdc` put the logic blocks
+  of the layout together, `_logic` and `_filter` say how they are routed,
+  and `write_top` lists the blocks of the top.
 - `cic/lpf.json` is the source of the filter's unit cells, REYPLL_RCU and
   REYPLL_RCUS.
 - `py/gen_tt_um.py` is the wrapper generator.
-- `cic/sky130A.tech` is the local tech file.
 - cicpy changes (branch `fix/route-pad-spacing`):
   - `core/layoutcell.py`: promoteInstancePort with offset/jog,
     promoteRailPort and rail cut reuse.

@@ -74,7 +74,7 @@ class REY_PLL_CP(SidecarCell):
     ]
 
     #- the nets that cross between the rows, one channel track each
-    channel = 6
+    channel = 10 * PITCH
     routes = [
         #- VCTRL's drop in p_src comes from the right: on the left it ran
         #- into the stack's own VPS (source to switch) wire

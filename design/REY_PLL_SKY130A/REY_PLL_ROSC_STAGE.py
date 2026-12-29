@@ -13,7 +13,7 @@ them (the ring nodes, VBP, VCTRL), so a stage is finished here:
 
 VS and NC stay inside the PMOS column. No coordinates here.
 """
-from cicpy.core.path import pin
+from cicpy.core.path import pin, PITCH
 from cicpy.sidecar import SidecarCell, Stack
 
 
@@ -62,7 +62,7 @@ class REY_PLL_ROSC_STAGE(SidecarCell):
     ]
 
     #- A and Y cross between the rows, a track each
-    channel = 4
+    channel = 6.5 * PITCH
     routes = [{"net": "A", "track": 0}, {"net": "Y", "track": 2, "drops": [[p_st, "M2", "right"]]}]
 
 

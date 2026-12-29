@@ -5,6 +5,9 @@ frequency of CK (200 periods), the frequency of CK_FB (8 periods) and the
 ripple on VCTRL. Each process corner runs at one trim code, as a die would
 after trimming: tt 0, ss 6, ff 0, sf 1 and fs 0.
 
+**The extracted results are from the previous layout, `64c6717`.** The new
+one, of 2026-12-29, has not been simulated.
+
 ```bash
 cd sim/REY_PLL
 cicsim run --name Lay_typical tran Lay Gt C0 Ktt Tt Vt   # extracted, typical

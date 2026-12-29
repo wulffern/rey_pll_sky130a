@@ -4,6 +4,9 @@ VCTRL at 0, 0.6, 1.2 and 1.8 V (relative to VDD_1V8) and measures the
 frequency over 10 periods, 100 ns into each step. `trim.py` prints the
 range per trim code and the codes whose range holds a target frequency.
 
+**The extracted results are from the previous layout, `64c6717`.** The new
+one, of 2026-12-29, has not been simulated.
+
 ```bash
 cd sim/REY_PLL_ROSC
 make netlist

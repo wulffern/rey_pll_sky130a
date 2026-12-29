@@ -28,9 +28,14 @@ wiring the oscillator is too slow for 512 MHz, see below.
 # How
 
 Status: the whole PLL is designed and laid out. The core, REY_PLL, is
-156.96 x 106.92 um, and the Tiny Tapeout wrapper `tt_um_rey_pll_wulffern`
+133.3 x 95.1 um, and the Tiny Tapeout wrapper `tt_um_rey_pll_wulffern`
 is one 161 x 111.52 um tile. Both are DRC (magic and KLayout) and LVS clean,
 the wrapper also in the antenna check.
+
+**The extracted results below are from the previous layout** (`64c6717`,
+156.96 x 106.92 um). The circuit is the same apart from the divider, whose
+flops have no reset now, but the wiring is new, and this layout has not been
+simulated yet.
 
 **The loop is closed at 128 MHz, not 512.** With the layout's wiring the
 oscillator reaches only 211 to 371 MHz over the trim codes (typical) and
@@ -89,18 +94,22 @@ python3 py/gen_pll.py design/REY_PLL_SKY130A
 
 The layout is made with [cicpy](https://github.com/wulffern/cicpy)
 sidecars, `design/REY_PLL_SKY130A/<CELL>.py`, one per analog block and one
-for the top. Blocks are laid out, routed and checked one by one, and the
-level over them places them and routes only between them.
+for the top. The logic and the loop filter are compiled from `cic/pll.json`.
+Blocks are laid out, routed and checked one by one, and the level over them
+places them and routes only between them. The layout has a hierarchy of its
+own, and LVS compares it with the schematic.
 [plans/LAYOUT.md](plans/LAYOUT.md) has the floorplan and the sizes.
 
 ```bash
 cd work
-make cic                       # the unit cells and the digital blocks
-make mag CELL=REY_PLL          # about 5 min
+make layout                    # every block, then the top
 make drc CELL=REY_PLL
 make gds cdl lvs CELL=REY_PLL
 make kdrc CELL=REY_PLL
 ```
+
+`make cic` compiles the unit cells, the logic and the filter, `make mag
+CELL=<block>` one of the analog blocks, and `make top` the top alone.
 
 ## Tiny Tapeout wrapper
 

@@ -1,0 +1,46 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1798498800
+<< checkpaint >>
+rect 0 0 3392 7904
+<< locali >>
+rect 320 882 512 942
+rect 0 7712 3392 7904
+rect 0 0 3392 192
+<< metal3 >>
+rect 218 7828 294 7904
+rect 58 7828 134 7904
+rect 2618 7828 2694 7904
+rect 3098 7828 3174 7904
+rect 1818 7828 1894 7904
+rect 2458 0 2534 76
+<< metal2 >>
+rect 0 411 76 487
+use REY_PLL_DIVB xdivb ../REY_PLL_SKY130A
+transform 1 0 0 0 1 0
+box 0 0 3392 7904
+<< labels >>
+flabel locali s 320 882 512 942 0 FreeSans 400 0 0 0 CK
+port 1 nsew signal bidirectional
+flabel metal3 s 218 7828 294 7904 0 FreeSans 400 0 0 0 CKO0
+port 2 nsew signal bidirectional
+flabel metal3 s 58 7828 134 7904 0 FreeSans 400 0 0 0 CKO1
+port 3 nsew signal bidirectional
+flabel metal3 s 2618 7828 2694 7904 0 FreeSans 400 0 0 0 CKO2
+port 4 nsew signal bidirectional
+flabel metal3 s 3098 7828 3174 7904 0 FreeSans 400 0 0 0 CKO3
+port 5 nsew signal bidirectional
+flabel metal3 s 1818 7828 1894 7904 0 FreeSans 400 0 0 0 CKO4
+port 6 nsew signal bidirectional
+flabel metal3 s 2458 0 2534 76 0 FreeSans 400 0 0 0 CK_FB
+port 7 nsew signal bidirectional
+flabel metal2 s 0 411 76 487 0 FreeSans 400 0 0 0 N6
+port 8 nsew signal bidirectional
+flabel locali s 0 7712 3392 7904 0 FreeSans 400 0 0 0 VDD_1V8
+port 9 nsew power bidirectional
+flabel locali s 0 0 3392 192 0 FreeSans 400 0 0 0 VSS
+port 10 nsew ground bidirectional
+<< properties >>
+string FIXED_BBOX 0 0 3392 7904
+<< end >>

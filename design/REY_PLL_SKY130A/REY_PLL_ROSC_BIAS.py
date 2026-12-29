@@ -136,8 +136,8 @@ class REY_PLL_ROSC_BIAS(SidecarCell):
     class p_mirb(_P):
         """The mirror into MN1 (VX), and the startup PMOS. First
         past the split: VX and VBP are n_bias's too."""
-        #- the well gap: n-well against the nmos guard (um)
-        xspace = 2
+        #- the well gap: n-well against the nmos guard
+        xspace = 3.5 * PITCH
         match = r'^(xmpb<\d+>|xms1)$'
         #- xms1 at the BOTTOM: the channel is above the row, and the
         #- mirror's drops climb straight out over their own devices
@@ -195,7 +195,7 @@ class REY_PLL_ROSC_BIAS(SidecarCell):
     #- free lane on each pin (addRailConnection). Tracks two lanes
     #- apart: a rail via's pad is taller than the bar and comes within
     #- the space of the next lane's bar
-    channel = 9
+    channel = 15 * PITCH
     #- VG in n_su climbs from MS3's source past its drain (VBP): left of
     #- the drain, which starts 0.64 um right of the source. In p_mirb
     #- it climbs from xms1's gate past the mirror's gates (VBP): on M4

@@ -42,7 +42,4 @@ C {REY_TR_SKY130A/REYTR_IVX4_CV.sym} 300 -350 0 0 {name=xo1}
 C {devices/lab_pin.sym} 340 -390 1 0 {name=l86 sig_type=std_logic lab=VDD_1V8}
 C {devices/lab_pin.sym} 340 -310 3 0 {name=l87 sig_type=std_logic lab=VSS}
 C {devices/lab_pin.sym} 380 -350 2 0 {name=l88 sig_type=std_logic lab=CK}
-C {REY_TR_SKY130A/REYTR_TAPCELLB_CV.sym} 520 -350 0 0 {name=xotap}
-C {devices/lab_pin.sym} 520 -370 1 0 {name=l89 sig_type=std_logic lab=VDD_1V8}
-C {devices/lab_pin.sym} 520 -330 3 0 {name=l90 sig_type=std_logic lab=VSS}
-P 4 5 -1520 -860 710 -860 710 -120 -1520 -120 -1520 -860 {dash=4}
+P 4 5 -1520 -860 490 -860 490 -120 -1520 -120 -1520 -860 {dash=4}

@@ -133,7 +133,7 @@
                         ]
     },
     "rules" : {
-        "ROUTE": { "horizontalgrid": 16, "verticalgrid" : 20 },
+        "ROUTE": { "horizontalgrid": 16, "verticalgrid" : 20, "track" : 40 },
         "CELL" : { "space" : 40, "digitalspace" : 18 },
 
         "PPT"   : { "enclosure" : 0},
@@ -147,11 +147,11 @@
         "NW"   : { "enclosure" : 20, "digitalspace" : 0},
 
 
-        "CO"   : { "space" : 10, "width" : 8 , "height" : 8},
+        "CO"   : { "space" : 10, "width" : 8 , "height" : 8, "minwidth" : 8.5, "minspace" : 8.5},
         "PTAPC"   : { "space" : 0, "width" : 20 , "height" : 20},
-        "VIA1" : { "space" : 12, "width" : 14 , "height" : 14},
-        "VIA2" : { "space" : 12, "width" : 14 , "height" : 14},
-        "VIA3" : { "space" : 12, "width" : 16 , "height" : 16},
+        "VIA1" : { "space" : 12, "width" : 14 , "height" : 14, "minwidth" : 8.5, "minspace" : 9.5},
+        "VIA2" : { "space" : 12, "width" : 14 , "height" : 14, "minwidth" : 13, "minspace" : 4},
+        "VIA3" : { "space" : 12, "width" : 16 , "height" : 16, "minwidth" : 14, "minspace" : 6},
         "VIA4" : { "space" : 12, "width" : 16 , "height" : 16},
         "VIA5" : { "space" : 12, "width" : 16 , "height" : 16},
 
@@ -161,7 +161,7 @@
 
         "PLVT"   : { "space" : 30, "width" : 9 , "mingatelength" : 9, "enclosure" : 2},
         "NLVT"   : { "space" : 30, "width" : 9 , "mingatelength" : 9, "enclosure" : 2},
-        "PO"   : { "space" : 30, "width" : 11 , "mingatelength" : 11, "enclosure" : 2},
+        "PO"   : { "space" : 30, "width" : 11 , "mingatelength" : 11, "enclosure" : 2, "COenclosure" : 2.5, "COencOpposite" : 4},
         "POB"   : { "space" : 30, "width" : 11 , "mingatelength" : 11, "enclosure" : 2},
 
         "OD"   : { "space" : 14, "enclosure" : 4, "PTAPCenclosure" : 4, "COencOpposite" : 4, "PTAPCencOpposite" : 4},
@@ -170,10 +170,10 @@
         "NDIFFC"   : { "width" : 10},
         "PDIFFC"   : { "width" : 10},
 
-        "M1"   : { "space" : 15, "ana_width": 15, "cap_width" : 15, "width" : 15, "minwidth":15,  "VIA1enclosure" : 1.5, "VIA1encOpposite" : 3, "capspace" : 16, "PTAPCenclosure": 0},
-        "M2"   : { "space" : 15, "width" : 15, "minwidth":15,  "VIA1encOpposite" : 3, "VIA1enclosure" : 1.5, "VIA2encOpposite" : 3, "VIA2enclosure" : 1.5, "capspace" : 16},
-        "M3"   : { "space" : 16, "width" : 19, "minwidth":15 , "VIA2enclosure" : 1.5, "VIA2encOpposite" : 3, "VIA3enclosure" : 1.5,"VIA3encOpposite" : 3, "capspace" : 16},
-        "M4"   : { "space" : 18, "width" : 19, "minwidth":15 , "cap_width" : 20, "VIA3enclosure" : 1.5, "VIA3encOpposite" : 3,"VIA4enclosure" : 1.5, "VIA4encOpposite" : 3, "capspace" : 16},
+        "M1"   : { "space" : 15, "ana_width": 15, "cap_width" : 15, "width" : 15, "minwidth":15,  "VIA1enclosure" : 1.5, "VIA1encOpposite" : 3, "capspace" : 16, "PTAPCenclosure": 0, "minspace" : 8.5, "thinwidth" : 8.5, "COenclosure" : 0, "COencOpposite" : 4, "VIA1minenclosure" : 0, "VIA1minencOpposite" : 4},
+        "M2"   : { "space" : 15, "width" : 15, "minwidth":15,  "VIA1encOpposite" : 3, "VIA1enclosure" : 1.5, "VIA2encOpposite" : 3, "VIA2enclosure" : 1.5, "capspace" : 16, "minspace" : 7, "VIA1minenclosure" : 1.5, "VIA1minencOpposite" : 3, "VIA2minenclosure" : 0, "VIA2minencOpposite" : 1.5},
+        "M3"   : { "space" : 16, "width" : 19, "minwidth":15 , "VIA2enclosure" : 1.5, "VIA2encOpposite" : 3, "VIA3enclosure" : 1.5,"VIA3encOpposite" : 3, "capspace" : 16, "minspace" : 7, "VIA2minenclosure" : 0, "VIA2minencOpposite" : 1.5, "VIA3minenclosure" : 0, "VIA3minencOpposite" : 2.5},
+        "M4"   : { "space" : 18, "width" : 19, "minwidth":15 , "cap_width" : 20, "VIA3enclosure" : 1.5, "VIA3encOpposite" : 3,"VIA4enclosure" : 1.5, "VIA4encOpposite" : 3, "capspace" : 16, "minspace" : 15, "VIA3minenclosure" : 1.5, "VIA3minencOpposite" : 1.5},
         "M5"   : { "space" : 18, "width" : 19, "minwidth":15 , "cap_width" : 20, "VIA4enclosure" : 1.5, "VIA4encOpposite" : 3,"VIA5enclosure" : 1.5, "VIA5encOpposite" : 3, "capspace" : 16},
 
         "PLVT" : { "width" : 47},

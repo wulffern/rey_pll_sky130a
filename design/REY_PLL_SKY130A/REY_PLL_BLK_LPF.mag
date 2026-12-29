@@ -1,27 +1,27 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1794351600
+timestamp 1798498800
 << checkpaint >>
-rect 0 0 13208 9056
+rect 0 0 6808 17376
 << metal4 >>
-rect 0 0 76 9056
-rect 13132 0 13208 9056
+rect 0 0 76 17376
+rect 6732 0 6808 17376
 << metal1 >>
-rect 204 8816 13004 9056
-rect 204 8448 13004 8688
+rect 204 17136 6604 17376
+rect 204 16768 6604 17008
 use REY_PLL_LPF xlpf ../REY_PLL_SKY130A
 transform 1 0 0 0 1 0
-box 0 0 13208 9056
+box 0 0 6808 17376
 << labels >>
-flabel metal4 s 0 0 76 9056 0 FreeSans 400 0 0 0 VCTRL
+flabel metal4 s 0 0 76 17376 0 FreeSans 400 0 0 0 VCTRL
 port 1 nsew signal bidirectional
-flabel metal1 s 204 8816 13004 9056 0 FreeSans 400 0 0 0 VDD_1V8
+flabel metal1 s 204 17136 6604 17376 0 FreeSans 400 0 0 0 VDD_1V8
 port 2 nsew power bidirectional
-flabel metal4 s 13132 0 13208 9056 0 FreeSans 400 0 0 0 VLPFZ
+flabel metal4 s 6732 0 6808 17376 0 FreeSans 400 0 0 0 VLPFZ
 port 3 nsew signal bidirectional
-flabel metal1 s 204 8448 13004 8688 0 FreeSans 400 0 0 0 VSS
+flabel metal1 s 204 16768 6604 17008 0 FreeSans 400 0 0 0 VSS
 port 4 nsew ground bidirectional
 << properties >>
-string FIXED_BBOX 0 0 13208 9056
+string FIXED_BBOX 0 0 6808 17376
 << end >>

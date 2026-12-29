@@ -357,12 +357,6 @@ yo = ys
 inv(T + "REYTR_IVX1_CV.sym", "xo0", xo, yo, f"N{N-1}", None)
 wlab(xo + 80, yo, xo + 200, yo, 3, "CKN")
 inv(T + "REYTR_IVX4_CV.sym", "xo1", xo + 200, yo, None, "CK")
-#- every rey_tr column needs a TAPCELLB (well and substrate taps) to be
-#- LVS clean. Pins: AVDD (0,-20) AVSS (0,20)
-inst(T + "REYTR_TAPCELLB_CV.sym", "xotap", xo + 420, yo)
-lab(xo + 420, yo - 20, 1, VDD)
-lab(xo + 420, yo + 20, 3, VSS)
-
 with open(os.path.join(outdir, cell + ".sch"), "w") as f:
     f.write("\n".join(frame(L)) + "\n")
 

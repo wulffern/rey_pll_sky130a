@@ -12,15 +12,16 @@ has an antenna diode.
 
 What is this tile's own:
 
-    the core    REY_PLL mirrored in x, which puts its top edge risers in
-                the order of the pads: CK_REF under clk, the controls
-                under ui_in, the divider taps under uo_out
-    the band    3.58 um between the core's top and the pads: five met3
-                tracks, the risers carried up to them and the drops to
-                the pads on met4
-    the power   the core's rings are on locali only, and after the
-                mirror neither stands under its rail: each rail has a
-                met1..met4 pad under it and a met1 bridge to its ring
+    the core    REY_PLL beside the power rails, all its pins on its top
+                edge, on met4
+    the band    the room between the core's top and the pads: a met3
+                track for each net, the risers carried up to them and
+                the drops to the pads on met4
+    the power   the core's two rings lie on each other, VSS on locali and
+                VDD_1V8 on met1. VGND's rail stands beside the ring and
+                has met1 and locali under it all the way, which run into
+                VSS. VDPWR goes over to VDD_1V8 on met2, in several
+                places
 
 Where a riser, a pad or a ring stands is read from REY_PLL.mag and the
 DEF. Units are magic internal at magscale 1 2: 5 nm, 200 to the um.
@@ -45,30 +46,13 @@ PINS = [("uio_oe[7:0]", "out"), ("VDPWR", "in"), ("VGND", "in"),
         ("rst_n", "in"), ("clk", "in"), ("uo_out[7:0]", "out"),
         ("uio_out[7:0]", "out")]
 
-#- core port, pad, track (0 is the lowest; None: the riser stands under
-#- its pad and goes straight up). A riser stops at its track and a drop
-#- starts at its own, so of two that stand side by side the riser has
-#- the lower track:
-#-   OLL's riser is under ui_in[2]'s drop
-#-   TRIM0 and TRIM2 rise beside pads that are not theirs: not track 4,
-#-   whose stacks reach the pad row
-#-   CKO0 rises under the tie bus (track 2 or lower) and crosses all the
-#-   other taps: the lowest track, which is also its shortest way
-#-   CKO1 and CKO2 rise beside uio_in's pads: not track 4
-#-   CKO3 and CKO4 change places: two tracks apart, or their stacks
-#-   stand corner to corner
-ROUTES = [("CK_REF", "clk", 0),
-          ("PWRUP_1V8", "ui_in[0]", None),
-          ("TRIM0", "ui_in[1]", 2),
-          ("TRIM1", "ui_in[2]", 4),
-          ("TRIM2", "ui_in[3]", 3),
-          ("OLH", "ui_in[4]", 1),
-          ("OLL", "ui_in[5]", 0),
-          ("CKO0", "uo_out[0]", 0),
-          ("CKO1", "uo_out[1]", 1),
-          ("CKO2", "uo_out[2]", 2),
-          ("CKO3", "uo_out[3]", 1),
-          ("CKO4", "uo_out[4]", 3)]
+#- core port and pad
+ROUTES = [("CK_REF", "clk"), ("PWRUP_1V8", "ui_in[0]"),
+          ("TRIM0", "ui_in[1]"), ("TRIM1", "ui_in[2]"),
+          ("TRIM2", "ui_in[3]"), ("OLH", "ui_in[4]"), ("OLL", "ui_in[5]"),
+          ("CKO0", "uo_out[0]"), ("CKO1", "uo_out[1]"),
+          ("CKO2", "uo_out[2]"), ("CKO3", "uo_out[3]"),
+          ("CKO4", "uo_out[4]")]
 
 #- outputs nothing drives, tied to VGND. They are the pads west of
 #- uo_out[4], so one bus reaches them all
@@ -77,17 +61,13 @@ TIED = ["uio_oe[7:0]", "uio_out[7:0]", "uo_out[7:5]"]
 TOP = 22304               # the tile is 161 x 111.52 um
 WIDTH = 32200
 PADY0 = TOP - 200         # the pads are 0.3 x 1 um, at the top edge
-#- the core's left edge. The rails take the first 4.4 um; here the
-#- risers also stand clear of every pad that is not theirs
-DX = 532
 PAD = 55                  # half a via stack's metal pad
-PITCH = 148               # of the tracks: a pad clears the next wire
+PITCH = 2 * PAD + 60      # of the tracks: two pads can stand corner to corner
 YD = PADY0 - 384          # the diodes' centres: 1.92 um under the pads
 RAILS = {"VDPWR": (0, 400), "VGND": (480, 880)}
 SUPPLY = {"VDPWR": "VDD_1V8", "VGND": "VSS"}
-#- where each rail's pad stands, as a share of the core's height: clear
-#- of the oscillator's VDD_1V8 straps, which are met1 at 43 %
-POWER_AT = {"VDPWR": 0.7, "VGND": 0.2}
+#- where VDPWR goes over to the core, as shares of its height
+POWER_AT = (0.1, 0.25, 0.4, 0.55, 0.7, 0.85)
 POWER_H = 500
 
 METALS = ["locali", "metal1", "metal2", "metal3", "metal4"]
@@ -106,8 +86,27 @@ def bits(name):
 
 
 def track(k):
-    """The centre of track k: the top one's stacks end at the pads."""
-    return PADY0 - PAD - (4 - k) * PITCH
+    """The centre of track k, counted from the bottom. The top one is
+    under the diodes and the bus of the tied outputs."""
+    return YD - 183 - PAD - (len(ROUTES) - 1 - k) * PITCH
+
+
+def tracks(pads, ports, dx):
+    """Port -> track. A riser stops at its track and a drop starts at its
+    own. So where a riser stands beside the drop of another net, it must
+    have the lower track of the two. Any order that keeps to that will
+    do; of those that can be next, the shortest wire goes first."""
+    room = PAD + 30 + 60           # a stack's pad, a wire, the space
+    xr = {p: dx + (ports[p][1] + ports[p][3]) // 2 for p, _ in ROUTES}
+    xp = {p: pads[pad][0] for p, pad in ROUTES}
+    under = {a: {b for b in xr if b != a and abs(xr[b] - xp[a]) < room}
+             for a in xr}          # the risers that must be below a's drop
+    order = []
+    while len(order) < len(xr):
+        free = [a for a in xr if a not in order and under[a] <= set(order)]
+        assert free, "no order of the tracks: move the core"
+        order.append(min(free, key=lambda a: abs(xr[a] - xp[a])))
+    return {a: k for k, a in enumerate(order)}
 
 
 def read_def(path):
@@ -185,9 +184,12 @@ def layout(outdir):
     num = {n: i for i, n in enumerate(b for p, _ in PINS for b in bits(p))}
     lay = Layout()
 
-    def mirror(r):
+    #- the core's ring starts where VGND's rail ends
+    dx = RAILS["VGND"][1]
+
+    def tile(r):
         """A rectangle of the core, in the tile."""
-        return (DX + w - r[2], r[1], DX + w - r[0], r[3])
+        return (dx + r[0], r[1], dx + r[2], r[3])
 
     #- the tile's ports
     for name, (xc, direction) in pads.items():
@@ -202,64 +204,64 @@ def layout(outdir):
                  size=800, rot=0)
 
     #- the core
-    assert DX + w <= WIDTH and track(0) - PAD >= h + 14, "the core is too big"
-    lay.use(CORE, CORE + "_0", (-1, 0, DX + w, 0, 1, 0), (0, 0, w, h))
+    assert dx + w <= WIDTH and track(0) - PAD >= h + 60, "the core is too big"
+    lay.use(CORE, CORE + "_0", (1, 0, dx, 0, 1, 0), (0, 0, w, h))
 
-    #- the rails onto the rings: a pad under the rail, met1 from it to
-    #- the ring's column, and contacts down to the ring there
-    for name, (x1, x2) in RAILS.items():
-        layer, *ring = ports[SUPPLY[name]]
-        rx1, _, rx2, _ = mirror(ring)
-        assert layer == "locali" and rx1 > x1 + 30
-        y1 = int(POWER_AT[name] * h) // 2 * 2
-        y2 = y1 + POWER_H
-        for m in METALS[1:]:
-            lay.rect(m, x1 + 30, y1, x2 - 30, y2)
+    #- VGND: the ring's locali on under the rail, met1 over it, and a
+    #- stack up to the rail between VDPWR's crossings
+    x1, x2 = RAILS["VGND"]
+    layer, *ring = ports["VSS"]
+    rx1, ry1, rx2, ry2 = tile(ring)
+    assert layer == "locali" and rx1 == x2, "VSS is not at the core's edge"
+    m1 = (x1, ry1, x2 - 60, ry2)          # clear of VDD_1V8's met1
+    lay.rect("locali", x1, ry1, rx2, ry2)
+    lay.rect("metal1", *m1)
+    lay.rect("viali", m1[0] + 12, m1[1] + 12, m1[2] - 12, m1[3] - 12)
+    at = [int(p * h) // 2 * 2 for p in POWER_AT]
+    for y1, y2 in zip([a + POWER_H + 60 for a in at[:-1]], [a - 60 for a in at[1:]]):
+        for m in METALS[2:]:
+            lay.rect(m, m1[0], y1, m1[2], y2)
         for c in CUTS[1:]:
+            lay.rect(c, m1[0] + 20, y1 + 20, m1[2] - 20, y2 - 20)
+    #- VDPWR: down to met2 under its rail, across under VGND's, and onto
+    #- the ring's met1
+    x1, x2 = RAILS["VDPWR"]
+    layer, *ring = ports["VDD_1V8"]
+    rx1, _, rx2, _ = tile(ring)
+    assert layer == "metal1", "VDD_1V8 is not on met1"
+    for y1 in at:
+        y2 = y1 + POWER_H
+        lay.rect("metal3", x1 + 30, y1, x2 - 30, y2)
+        lay.rect("metal2", x1 + 30, y1, rx2, y2)
+        for c in CUTS[2:]:
             lay.rect(c, x1 + 50, y1 + 20, x2 - 50, y2 - 20)
-        lay.rect("metal1", x1 + 30, y1, rx2, y2)
-        lay.rect("locali", rx1, y1, rx2, y2)
-        #- met1 is 0.06 um over a contact
-        lay.rect("viali", rx1 + 12, y1 + 12, rx2 - 12, y2 - 12)
+        lay.rect("via1", rx1 + 20, y1 + 20, rx2 - 20, y2 - 20)
 
     #- the signals
     diodes = []
-    for port, pad, k in ROUTES:
+    order = tracks(pads, ports, dx)
+    for port, pad in ROUTES:
         layer, *riser = ports[port]
-        x1, y1, x2, y2 = mirror(riser)
+        x1, y1, x2, y2 = tile(riser)
         assert layer == "metal4" and y2 == h, f"{port} is not a top riser"
         xr = (x1 + x2) // 2
         xp, direction = pads[pad]
-        if k is None:
-            #- the riser at its own width, up into its pad
-            assert x1 <= xp - 30 and xp + 30 <= x2, f"{port} misses {pad}"
-            lay.rect("metal4", x1, y1, x2, PADY0)
-            xd, yt = xr, YD
-        else:
-            #- riser, met3 along the track, drop. The riser is no wider
-            #- than the drops, since CKO3's and CKO4's stand beside each
-            #- other's stacks; to track 0 it keeps the core's width, for
-            #- a narrower one leaves a notch between the core and the pad
-            yt = track(k)
-            rw = (x2 - x1) // 2 if k == 0 else 30
-            lay.rect("metal4", xr - rw, y1, xr + rw, yt + PAD)
-            lay.stack(xr, yt, "metal4", "metal3")
-            lay.rect("metal3", min(xr, xp), yt - 30, max(xr, xp), yt + 30)
-            lay.rect("metal4", xp - 30, yt, xp + 30, PADY0)
-            xd = xp
+        yt = track(order[port])
+        lay.rect("metal4", x1, y1, x2, yt + PAD)
+        lay.stack(xr, yt, "metal4", "metal3")
+        lay.rect("metal3", min(xr, xp), yt - 30, max(xr, xp), yt + 30)
+        lay.rect("metal4", xp - 30, yt, xp + 30, PADY0)
         if direction != "input":
-            if k is not None:
-                lay.stack(xp, yt, "metal4", "metal3")
+            lay.stack(xp, yt, "metal4", "metal3")
             continue
         #- an input: the stack goes on down to met1, and met1 to the
         #- diode, which stands under the pad (its anode is the
         #- substrate, so there is nothing else to connect)
-        lay.stack(xd, yt, "metal4", "metal1")
+        lay.stack(xp, yt, "metal4", "metal1")
         #- at the pad's width: a narrower one leaves a notch between
         #- the pad and the diode's own met1
-        if yt != YD:
-            lay.rect("metal1", xd - PAD, min(yt, YD), xd + PAD, max(yt, YD))
-        lay.use(DIODE, f"ant_{len(diodes)}", (1, 0, xd, 0, 1, YD),
+        lay.rect("metal1", xp - PAD, yt, xp + PAD, YD)
+        lay.use(DIODE, f"ant_{len(diodes)}", (1, 0, xp, 0, 1, YD),
                 (-183, -183, 183, 183))
         diodes.append(pad)
 
@@ -283,7 +285,7 @@ def schematic(outdir, diodes):
     sh = Sheet(CELL, PINS, search=[os.path.join(outdir, ".."), xschem],
                title=f"{CELL}: REY_PLL in a Tiny Tapeout tile")
     conn = {SUPPLY[rail]: rail for rail in RAILS}
-    conn.update({port: pad for port, pad, _ in ROUTES})
+    conn.update(dict(ROUTES))
     sh.inst(f"{LIB}/{CORE}.sym", "x1", -1000, -400, **conn)
     sh.text("Antenna diodes on the inputs", -1400, 20)
     for i, pad in enumerate(diodes):

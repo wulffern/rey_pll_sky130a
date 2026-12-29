@@ -25,18 +25,23 @@ include ../tech/make/core.make
 #- of res_high_po switched off. For `lpe` only: `lvs` keeps the PDK setup.
 lpe: NETGENSETUP = netgen_lpe_setup.tcl
 
-#- sch2mag reads THIS IP's rules (cic/sky130A.tech: the shared
-#- tech_sky130A file plus the met3/met4 minimum area, which cicpy needs
-#- to size the middle pads of a via stack); the shared file stays as it
-#- is. Scoped to `mag`: OPT also reaches checklvs.
-mag: OPT += --tech ../cic/sky130A.tech
+#- The top has a hierarchy of its own, for a small floorplan. Its netlist
+#- is cic/REY_PLL_lay.spi and its sidecar REY_PLL.py, so it is placed with
+#- `make top`, and LVS compares it with the schematic as usual. `make layout`
+#- does every block, in the order they need each other.
+BLOCKS = REY_PLL_ROSC_STAGE REY_PLL_RING REY_PLL_ROSC_BIAS REY_PLL_CP
+top:
+	cicpy spi2mag ../cic/REY_PLL_lay.spi ${LIB} REY_PLL
+
+layout: cic
+	for c in ${BLOCKS}; do ${MAKE} mag CELL=$$c || exit 1; done
+	${MAKE} top
 
 #- ciccreator cells (cic/ip.json), compiled with cicpy: the loop filter
 #- units (lpf.json, against rey_atr's resistor patterns, prefixed REYPLL_)
-#- and the digital blocks (pll.json, on the built rey_tr library,
-#- unprefixed, LVS'd against their xschem schematics, which the compile
-#- leaves alone: meta noSchematic). Writes design/REY_PLL_SKY130A.cic and
+#- the filter and the two blocks of logic (pll.json, on the built rey_tr
+#- library, unprefixed; both files come from py/gen_pll.py). Writes design/REY_PLL_SKY130A.cic and
 #- the .mag/.sch/.sym views. rey_tr's own cells are not rewritten.
-CIC_EXCLUDE = (RPPO2|RPPO4|RES2|RES4|11CWALL|RESABUT[RM]|HRPPO2|HRPPO12)$$|^REYTR_
+CIC_EXCLUDE = (RPPO2|RPPO4|RES2|RES4|11CWALL|RESABUT[RM]|HRPPO2|HRPPO12|36CTAPBOTS|36CTAPTOPS)$$|^REYTR_
 cic:
 	cd ../design && cicpy compile --I ../cic --I ../../rey_atr_sky130a/cic --prefix REYPLL_ --exclude "${CIC_EXCLUDE}" --spice --magic --xschem ../cic/ip.json ../cic/sky130.tech ${LIB}
