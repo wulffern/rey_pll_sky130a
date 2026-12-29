@@ -31,14 +31,14 @@ C {devices/lab_pin.sym} -550 -360 0 0 {name=l80 sig_type=std_logic lab=N5,N4,N3,
 C {devices/lab_pin.sym} -250 -440 2 0 {name=l81 sig_type=std_logic lab=N6,N5,N4,N3,N2,N1,N0}
 T {stage k: N<k-1> -> N<k>} -700 -180 0 0 0.3 0.3 {}
 T {Output buffer} 100 -620 0 0 0.4 0.4 {}
-C {REY_TR_SKY130A/REYTR_IVX1_CV.sym} 100 -350 0 0 {name=xo0}
+C {REY_TR_SKY130A/REYTR_IVX1_CV.sym} 100 -350 0 0 {name=xdiva0}
 C {devices/lab_pin.sym} 140 -390 1 0 {name=l82 sig_type=std_logic lab=VDD_1V8}
 C {devices/lab_pin.sym} 140 -310 3 0 {name=l83 sig_type=std_logic lab=VSS}
 C {devices/lab_pin.sym} 100 -350 0 0 {name=l84 sig_type=std_logic lab=N6}
 N 180 -350 240 -350 {}
 N 240 -350 300 -350 {}
 C {devices/lab_pin.sym} 240 -350 3 0 {name=l85 sig_type=std_logic lab=CKN}
-C {REY_TR_SKY130A/REYTR_IVX4_CV.sym} 300 -350 0 0 {name=xo1}
+C {REY_TR_SKY130A/REYTR_IVX4_CV.sym} 300 -350 0 0 {name=xdiva1}
 C {devices/lab_pin.sym} 340 -390 1 0 {name=l86 sig_type=std_logic lab=VDD_1V8}
 C {devices/lab_pin.sym} 340 -310 3 0 {name=l87 sig_type=std_logic lab=VSS}
 C {devices/lab_pin.sym} 380 -350 2 0 {name=l88 sig_type=std_logic lab=CK}

@@ -352,11 +352,12 @@ def inv(sym, name, x, y, a, yy):
     if yy: lab(x + 80, y, 2, yy)
 
 
-#- on the row of the two blocks
+#- on the row of the two blocks. The names put them at the bottom of a
+#- column of the divider in the layout, see REY_PLL_DIVB.py
 yo = ys
-inv(T + "REYTR_IVX1_CV.sym", "xo0", xo, yo, f"N{N-1}", None)
+inv(T + "REYTR_IVX1_CV.sym", "xdiva0", xo, yo, f"N{N-1}", None)
 wlab(xo + 80, yo, xo + 200, yo, 3, "CKN")
-inv(T + "REYTR_IVX4_CV.sym", "xo1", xo + 200, yo, None, "CK")
+inv(T + "REYTR_IVX4_CV.sym", "xdiva1", xo + 200, yo, None, "CK")
 with open(os.path.join(outdir, cell + ".sch"), "w") as f:
     f.write("\n".join(frame(L)) + "\n")
 

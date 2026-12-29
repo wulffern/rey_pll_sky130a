@@ -4,7 +4,7 @@
 
 **The layout is new since 2026-12-29 and has not been simulated.** It uses
 the 8 um rey_tr cells, which have their supply in the guard rings, and the
-core went from 156.96 x 106.92 to 133.3 x 95.1 um. It is DRC, LVS and
+core went from 156.96 x 106.92 to 133.2 x 95.1 um. It is DRC, LVS and
 antenna clean, and `make lpe` runs. Every extracted number in this file, in
 `README.md` and in `sim/` is from the previous layout, `64c6717`.
 
@@ -49,14 +49,14 @@ Worth knowing:
 | Cell                   | Size (um)       | DRC | KLayout DRC | LVS   | Antenna  |
 |:-----------------------|:----------------|:----|:------------|:------|:---------|
 | tt_um_rey_pll_wulffern | 161 x 111.52    | OK  | OK          | match | 0 errors |
-| REY_PLL (core)         | 133.3 x 95.1    | OK  | OK          | match |          |
+| REY_PLL (core)         | 133.2 x 95.1    | OK  | OK          | match |          |
 | REY_PLL_RING           | 57.0 x 43.5     | OK  |             | match |          |
 | REY_PLL_ROSC_STAGE     | 9.0 x 40.5      | OK  |             | match |          |
 | REY_PLL_ROSC_BIAS      | 75.1 x 36.8     | OK  |             | match |          |
 | REY_PLL_CP             | 17.0 x 46.6     | OK  |             | match |          |
 | REY_PLL_DIVB           | 17.0 x 39.5     | OK  |             | match |          |
 | REY_PLL_PFDC           | 17.0 x 39.5     | OK  |             | match |          |
-| REY_PLL_LPF            | 34.0 x 86.9     | OK  |             | match |          |
+| REY_PLL_LPF            | 34.0 x 86.8     | OK  |             | match |          |
 
 DRC is magic. KLayout DRC was run on the core and the wrapper, which hold
 every block.
@@ -272,7 +272,7 @@ before and after (`xschem -n -s -q --no_x`, LVS flavour) and compare. The
 Generators, from the repository root:
 
     python3 py/gen_rosc.py design/REY_PLL_SKY130A     # the oscillator's schematic
-    python3 py/gen_pll.py design/REY_PLL_SKY130A      # the other schematics, and cic/
+    python3 py/gen_pll.py design/REY_PLL_SKY130A      # the other schematics
     python3 py/gen_tt_um.py design/REY_PLL_SKY130A    # the wrapper
 
 Then in `work/` (the wrapper's generator comes after `make layout`, since it
@@ -289,11 +289,11 @@ reads the core's ports):
   device cells and have always been there.
 - xschem netlisting is intermittent. If LVS fails at readnet, or
   `cdl/<CELL>.spice` is missing, run `make cdl CELL=...` again.
-- `make layout` is `make cic` (unit cells, logic and filter), `make mag` for
-  each analog block, and `make top`, which places REY_PLL from
-  `cic/REY_PLL_lay.spi`. Do not use `make mag CELL=REY_PLL`: it would take
-  the hierarchy of the schematic.
-- Needs cicpy `8816e36` or later. The rules are those of the shared
+- `make layout` is `make cic`, for the unit cells of the filter, and `make
+  mag` for ROSC_STAGE, ROSC_BIAS, CP, LPF and REY_PLL, in that order.
+- The layout comes from the schematics and the sidecars alone. The place of
+  a cell in RING, DIVB and PFDC is its instance name, see `LAYOUT.md`.
+- Needs cicpy `54524d1` or later. The rules are those of the shared
   `tech_sky130A`. `cic/sky130.tech` is only for `make cic`.
 - To locate a magic DRC error, write a tcl script with `drc listall why`.
   The extraction is in `lvs/<CELL>.spi`.
@@ -363,11 +363,9 @@ above is from the CK period (tck) in the logs.
 - `design/REY_PLL_SKY130A/REY_PLL.py` is the top: the pairs of blocks, the
   paths between them, the supply rings, and the pins' risers to the top
   edge.
-- `design/REY_PLL_SKY130A/REY_PLL_RING.py`, `REY_PLL_ROSC_BIAS.py`,
-  `REY_PLL_ROSC_STAGE.py` and `REY_PLL_CP.py` are the analog blocks.
-- `py/gen_pll.py` is the generator. `divb` and `pfdc` put the logic blocks
-  of the layout together, `_logic` and `_filter` say how they are routed,
-  and `write_top` lists the blocks of the top.
+- `design/REY_PLL_SKY130A/REY_PLL_{RING,DIVB,PFDC,LPF,CP,ROSC_BIAS,ROSC_STAGE}.py`
+  are the blocks.
+- `py/gen_pll.py` and `py/gen_rosc.py` draw the schematics, and nothing else.
 - `cic/lpf.json` is the source of the filter's unit cells, REYPLL_RCU and
   REYPLL_RCUS.
 - `py/gen_tt_um.py` is the wrapper generator.

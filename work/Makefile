@@ -25,23 +25,17 @@ include ../tech/make/core.make
 #- of res_high_po switched off. For `lpe` only: `lvs` keeps the PDK setup.
 lpe: NETGENSETUP = netgen_lpe_setup.tcl
 
-#- The top has a hierarchy of its own, for a small floorplan. Its netlist
-#- is cic/REY_PLL_lay.spi and its sidecar REY_PLL.py, so it is placed with
-#- `make top`, and LVS compares it with the schematic as usual. `make layout`
-#- does every block, in the order they need each other.
-BLOCKS = REY_PLL_ROSC_STAGE REY_PLL_RING REY_PLL_ROSC_BIAS REY_PLL_CP
-top:
-	cicpy spi2mag ../cic/REY_PLL_lay.spi ${LIB} REY_PLL
-
+#- The whole layout, in the order the cells need each other. `make mag`
+#- makes a cell from its schematic and its sidecar. REY_PLL's sidecar also
+#- makes REY_PLL_RING, REY_PLL_DIVB and REY_PLL_PFDC, which are blocks of
+#- the layout only.
+BLOCKS = REY_PLL_ROSC_STAGE REY_PLL_ROSC_BIAS REY_PLL_CP REY_PLL_LPF REY_PLL
 layout: cic
 	for c in ${BLOCKS}; do ${MAKE} mag CELL=$$c || exit 1; done
-	${MAKE} top
 
-#- ciccreator cells (cic/ip.json), compiled with cicpy: the loop filter
-#- units (lpf.json, against rey_atr's resistor patterns, prefixed REYPLL_)
-#- the filter and the two blocks of logic (pll.json, on the built rey_tr
-#- library, unprefixed; both files come from py/gen_pll.py). Writes design/REY_PLL_SKY130A.cic and
-#- the .mag/.sch/.sym views. rey_tr's own cells are not rewritten.
-CIC_EXCLUDE = (RPPO2|RPPO4|RES2|RES4|11CWALL|RESABUT[RM]|HRPPO2|HRPPO12|36CTAPBOTS|36CTAPTOPS)$$|^REYTR_
+#- The unit cells of the loop filter: cic/lpf.json, against rey_atr's
+#- resistor patterns, prefixed REYPLL_. Writes design/REY_PLL_SKY130A.cic
+#- and the .mag/.sch/.sym views.
+CIC_EXCLUDE = (RPPO2|RPPO4|RES2|RES4|11CWALL|RESABUT[RM]|HRPPO2|HRPPO12|36CTAPBOTS|36CTAPTOPS)$$
 cic:
 	cd ../design && cicpy compile --I ../cic --I ../../rey_atr_sky130a/cic --prefix REYPLL_ --exclude "${CIC_EXCLUDE}" --spice --magic --xschem ../cic/ip.json ../cic/sky130.tech ${LIB}

@@ -4,9 +4,9 @@
     ------------------------------------------------| loop filter
     bias                             | charge pump  |
 
-The layout has a hierarchy of its own (cic/REY_PLL_lay.spi); LVS
-compares it with the schematic. Every block is finished and checked by
-itself. This level places them and draws only what runs between them,
+The layout is not divided as the schematic is. `dissolve` opens the
+schematic's blocks, and the group names of the instances say which block
+of the layout they go to. The blocks have sidecars of their own. This level places them and draws only what runs between them,
 and every path is anchored to a pin or an edge of a block, never to a
 coordinate.
 
@@ -26,7 +26,7 @@ Layers (cicpy names):
 """
 from cicpy.core.path import pin, landing, PITCH
 from cicpy.core.rect import Rect
-from cicpy.sidecar import SidecarCell, Stack
+from cicpy.sidecar import SidecarCell, Block, Stack
 
 TWO = "2cuts,1vcuts"
 #- and on top of each other, where the pins of the logic stand close
@@ -172,12 +172,15 @@ def _supplies():
     out.append(_p(vss, (_b("pfdc"), vss), f"ring_t_{vss}", [
         ("movex", pin(_b("pfdc"), vss, "x2") + 1.4 * PITCH),
         ("movey", landing("y")), ("end",)], at="e", wide=2))
-    #- the pump's VDD_1V8 straight up over the logic, to the logic's
-    for k in (1.4, 11.75):
+    #- the pump's VDD_1V8 straight up over the logic, to the logic's: at
+    #- the pump's left end, and to the right of the logic's last pin, where
+    #- it stands close to a tie to the ring and needs the narrow vias
+    for x, cuts in ((pin(_b("cp"), vdd, "x1") + 1.4 * PITCH, TWO),
+                    (pin(_b("pfdc"), "OLL", "x") + 2 * PITCH, TALL)):
         out.append(_p(vdd, (_b("cp"), vdd), (_b("pfdc"), vdd), [
-            ("movex", pin(_b("cp"), vdd, "x1") + k * PITCH), ("up", "M5"),
+            ("movex", x), ("up", "M5"),
             ("movey", pin(_b("pfdc"), vdd, "y")), ("down", "M1"),
-            ("end",)], at="w", wide=2))
+            ("end",)], at="w", options=cuts, wide=2))
     #- the filter's rails, both M2, VDD_1V8 the upper one
     for x in along("lpf", vdd, 3):
         out.append(_p(vdd, (_b("lpf"), vdd), f"ring_t_{vdd}",
@@ -217,11 +220,25 @@ def _pins():
 
 
 class REY_PLL(SidecarCell):
+    dissolve = ("xrosc", "xdivn", "xpfd", "xctrl")
+
+    class blk_ring(Block):
+        "The seven stages of the oscillator."
+        cell = "REY_PLL_RING"
+        groups = ["xstg"]
+
+    class blk_divb(Block):
+        "The oscillator's output buffer and the divider."
+        cell = "REY_PLL_DIVB"
+        groups = ["xdiva", "xdivb"]
+
+    class blk_pfdc(Block):
+        "The phase detector and the control logic."
+        cell = "REY_PLL_PFDC"
+        groups = ["xpfda", "xpfdb"]
+
     blk_bias = _block("bias", "REY_PLL_ROSC_BIAS, the bias of the ring.")
     blk_cp = _block("cp", "REY_PLL_CP, the charge pump.")
-    blk_ring = _block("ring", "REY_PLL_RING, the seven stages.")
-    blk_divb = _block("divb", "REY_PLL_DIVB, divider and output buffer.")
-    blk_pfdc = _block("pfdc", "REY_PLL_PFDC, phase detector and control.")
     blk_lpf = _block("lpf", "REY_PLL_LPF, eight RCU cells.")
 
     supplies = []

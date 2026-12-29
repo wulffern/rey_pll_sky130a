@@ -6,7 +6,7 @@ A 1x1 tile is 161 x 111.52 um (17 950 um2), see
 `design/REY_PLL_SKY130A/tt_block_1x1_pg.def` (from lelo_temp_sky130a). We
 follow lelo_temp's recipe:
 
-- the core, REY_PLL, is laid out to fit the tile, 133.3 x 95.1 um, with
+- the core, REY_PLL, is laid out to fit the tile, 133.2 x 95.1 um, with
   its own supply rings and every tile pin on a met4 riser at its top edge
 - the wrapper `tt_um_rey_pll_wulffern` is GENERATED, layout and schematic,
   by [py/gen_tt_um.py](../py/gen_tt_um.py) from the DEF and the core's
@@ -121,30 +121,34 @@ which also draws the bank as a comb.
 
 ## Floorplan, as built (2026-12-29)
 
-The layout has a hierarchy of its own, since the blocks of the schematic do
-not fit together well. `py/gen_pll.py` writes it to `cic/REY_PLL_lay.spi`
-from the same instances as the schematics, and LVS compares the two. A block
-is laid out, routed and checked on its own, and the level over it places
-finished blocks and routes only between them. No sidecar holds a coordinate.
+The layout is not divided as the schematic is, since the blocks of the
+schematic do not fit together well. `dissolve` in `REY_PLL.py` opens ROSC,
+DIVN, PFD and CTRL, and the group names of the instances inside them say
+where they go: the group of `xdiva3` is `xdiva`. A group is a column, from
+the bottom in the order of the numbers, and a block of the layout is one or
+more groups. So a cell is moved by giving it a new name in the schematic.
+LVS compares the layout with the schematic as it is.
+
+Every cell has a cicpy sidecar, and no sidecar holds a coordinate.
 
 ```
 tt_um_rey_pll_wulffern   161 x 111.52     rails west, pads on the top edge
-  REY_PLL                133.3 x 95.1     4.4 um from the west edge
+  REY_PLL                133.2 x 95.1     4.4 um from the west edge
     RING                  | DIVB | PFDC |
     ----------------------|-------------| LPF
     ROSC_BIAS             | CP          |
 ```
 
-| Cell               | Size (um)     | Made by          | Content                              |
+| Cell               | Size (um)     | Instance groups  | Content                              |
 |:-------------------|:--------------|:-----------------|:-------------------------------------|
-| REY_PLL            | 133.3 x 95.1  | sidecar          | two rings round the whole, VSS on locali and VDD_1V8 on met1 over it |
-| REY_PLL_RING       | 57.0 x 43.5   | sidecar          | the seven stages, in the order 3 4 2 5 1 6 0 |
-| REY_PLL_ROSC_STAGE | 9.0 x 40.5    | sidecar          | one ring stage                       |
-| REY_PLL_ROSC_BIAS  | 75.1 x 36.8   | sidecar          | Vgs/R bias, trim ladder and switches |
-| REY_PLL_CP         | 17.0 x 46.6   | sidecar          | NMOS under PMOS                      |
-| REY_PLL_DIVB       | 17.0 x 39.5   | `cic/pll.json`   | the oscillator's output buffer and the divider |
-| REY_PLL_PFDC       | 17.0 x 39.5   | `cic/pll.json`   | the phase detector and the control logic |
-| REY_PLL_LPF        | 34.0 x 86.9   | `cic/pll.json`   | seven REYPLL_RCU and a REYPLL_RCUS, 2 x 4 |
+| REY_PLL            | 133.2 x 95.1  |                  | two rings round the whole, VSS on locali and VDD_1V8 on met1 over it |
+| REY_PLL_RING       | 57.0 x 43.5   | `xstg`           | the seven stages, in the order 3 4 2 5 1 6 0 |
+| REY_PLL_ROSC_STAGE | 9.0 x 40.5    |                  | one ring stage                       |
+| REY_PLL_ROSC_BIAS  | 75.1 x 36.8   |                  | Vgs/R bias, trim ladder and switches |
+| REY_PLL_CP         | 17.0 x 46.6   |                  | NMOS under PMOS                      |
+| REY_PLL_DIVB       | 17.0 x 39.5   | `xdiva`, `xdivb` | the oscillator's output buffer and the divider |
+| REY_PLL_PFDC       | 17.0 x 39.5   | `xpfda`, `xpfdb` | the phase detector and the control logic |
+| REY_PLL_LPF        | 34.0 x 86.8   | `xlpfa`, `xlpfb` | seven REYPLL_RCU and a REYPLL_RCUS, 2 x 4 |
 
 The blocks are placed in pairs of the same height, not in rows: the pump is
 high and the logic over it is low, the bias is low and the ring over it is

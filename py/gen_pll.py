@@ -26,10 +26,8 @@ oscillator needs (negative Kvco, filter on VDD_1V8, no OTA buffer):
   REY_PLL       the top
 
 The schematics are written with cicpy.eda.schgen; the oscillator comes
-from py/gen_rosc.py. The layout has a hierarchy of its own, for a small
-floorplan: the ring, the bias, the divider with the output buffer, the
-phase detector with the control logic, the pump and the filter. It is
-written to cic/ from the same definitions.
+from py/gen_rosc.py. Nothing here is about the layout: cicpy makes it
+from the schematics and the sidecars (design/REY_PLL_SKY130A/<CELL>.py).
 """
 import logging
 import os
@@ -64,37 +62,21 @@ def sheet(cell, pins, title):
 
 
 #- --------------------------------------------------------------------
-#- The standard cell blocks: ONE definition, two outputs
+#- The standard cell blocks
 #- --------------------------------------------------------------------
 #- Each block is a list of columns, each column a list of instances
 #- (name, cell, {pin: net}). From this the generator writes the xschem
 #- schematic, each column drawn as a column.
 #-
-#- The layout has blocks of its own (LAYOUT, further down). They are put
-#- together from the same instances, and LVS compares them with the
-#- schematics.
+#- The name of an instance says where cicpy places it: xpfda3 is the
+#- fourth cell from the bottom of the column xpfda. The columns of a
+#- block of the layout can come from several schematics, so the numbers
+#- go on from one to the next. The sidecars in design/ say which columns
+#- make which block.
 
-#- port order of each cell in the ciccreator netlists (rey_tr dig.spi,
-#- cic/lpf.spi); the symbol pin order is not the subckt's
-PORTS = {
-    "REYTR_IVX1_CV": ["A", "Y", "AVDD", "AVSS"],
-    "REYTR_IVX4_CV": ["A", "Y", "AVDD", "AVSS"],
-    "REYTR_BFX1_CV": ["A", "Y", "AVDD", "AVSS"],
-    "REYTR_NRX1_CV": ["A", "B", "Y", "AVDD", "AVSS"],
-    "REYTR_ANX1_CV": ["A", "B", "Y", "AVDD", "AVSS"],
-    "REYTR_ORX1_CV": ["A", "B", "Y", "AVDD", "AVSS"],
-    "REYTR_DFRNQNX1_CV": ["D", "CK", "RN", "Q", "QN", "AVDD", "AVSS"],
-    "REYTR_DFQNX1_CV": ["D", "CK", "Q", "QN", "AVDD", "AVSS"],
-    "REYPLL_RCU": ["P0", "N0", "P1", "N1", "P2", "N2", "P3", "N3", "BR",
-                   "A", "B"],
-    "REYPLL_RCUS": ["P0", "N0", "P1", "N1", "P2", "N2", "P3", "N3", "BR",
-                    "A", "B", "C"],
-}
-#- the symbol library of each cell, and its name while cicpy compiles
-#- (cic/ip.json prefixes REYPLL_ at write time, so the build name of
-#- REYPLL_RCU is RCU; rey_tr's cells come from a built library as is)
+#- the symbol library of the cells that are not rey_tr's
 LIBS = {"REYPLL_RCU": P, "REYPLL_RCUS": P}
-BUILD = {"REYPLL_RCU": "RCU", "REYPLL_RCUS": "RCUS"}
+
 
 
 #- where a pin's label goes when not straight away from the body. The
@@ -126,16 +108,16 @@ CTRL = dict(
     columns=[("A: power up, kick, open loop", [
         #- PWRUP_1V8 drives two inverters, PWRUP_N for the delay line and
         #- PWRUP_NB for the two NORs
-        g("XA1", "IVX1", A="PWRUP_1V8", Y="PWRUP_N"),
-        g("XA2", "IVX1", A="PWRUP_N", Y="KD0"),
-        g("XA3", "IVX1", A="KD0", Y="KD1"),
-        g("XA4", "IVX1", A="KD1", Y="KD2"),
-        g("XA5", "IVX1", A="KD2", Y="KD3"),
-        g("XA6", "IVX1", A="KD3", Y="KD4"),
-        g("XA7", "IVX1", A="PWRUP_1V8", Y="PWRUP_NB"),
-        g("XA8", "NRX1", A="PWRUP_NB", B="KD4", Y="KICK"),
-        g("XA9", "NRX1", A="PWRUP_NB", B="OLH", Y="VHI_N"),
-        g("XA10", "ANX1", A="VHI_N", B="OLL", Y="VLO")])])
+        g("xpfda5", "IVX1", A="PWRUP_1V8", Y="PWRUP_N"),
+        g("xpfda6", "IVX1", A="PWRUP_N", Y="KD0"),
+        g("xpfda7", "IVX1", A="KD0", Y="KD1"),
+        g("xpfda8", "IVX1", A="KD1", Y="KD2"),
+        g("xpfda9", "IVX1", A="KD2", Y="KD3"),
+        g("xpfda10", "IVX1", A="KD3", Y="KD4"),
+        g("xpfdb6", "IVX1", A="PWRUP_1V8", Y="PWRUP_NB"),
+        g("xpfdb7", "NRX1", A="PWRUP_NB", B="KD4", Y="KICK"),
+        g("xpfdb8", "NRX1", A="PWRUP_NB", B="OLH", Y="VHI_N"),
+        g("xpfdb9", "ANX1", A="VHI_N", B="OLL", Y="VLO")])])
 
 #- REY_PLL_PFD ----------------------------------------------------------
 PFD_PINS = [(VDD, "in"), (VSS, "in"), ("PWRUP_1V8", "in"), ("CK_REF", "in"),
@@ -156,20 +138,20 @@ PFD = dict(
         #- over it. D is PWRUP_1V8, high whenever the PLL runs (powered
         #- down the flops are held in reset anyway)
         ("A: UP flop, UP latch, RST", [
-                g("XA1", "DFRNQNX1", D="PWRUP_1V8", CK="CK_REF", RN="RN_U",
+            g("xpfda0", "DFRNQNX1", D="PWRUP_1V8", CK="CK_REF", RN="RN_U",
               Q="UP", QN="UP_N"),
-            g("XA2", "NRX1", A="HU", B="PWRUP_N", Y="RN_U"),
-            g("XA3", "ANX1", A="DN", B="UP", Y="RST"),
-            g("XA4", "ORX1", A="RST", B="HAU", Y="HU"),
-            g("XA5", "ANX1", A="HU", B="CK_REF", Y="HAU")]),
+            g("xpfda1", "NRX1", A="HU", B="PWRUP_N", Y="RN_U"),
+            g("xpfda2", "ANX1", A="DN", B="UP", Y="RST"),
+            g("xpfda3", "ORX1", A="RST", B="HAU", Y="HU"),
+            g("xpfda4", "ANX1", A="HU", B="CK_REF", Y="HAU")]),
         ("B: DN flop, DN latch, DN_N, PWRUP_N", [
-            g("XB1", "DFRNQNX1", D="PWRUP_1V8", CK="CK_FB", RN="RN_D",
+            g("xpfdb0", "DFRNQNX1", D="PWRUP_1V8", CK="CK_FB", RN="RN_D",
               Q="DN", QN="DN_Q_N"),
-            g("XB2", "NRX1", A="HD", B="PWRUP_N", Y="RN_D"),
-            g("XB3", "IVX1", A="DN", Y="DN_N"),
-            g("XB4", "IVX1", A="PWRUP_1V8", Y="PWRUP_N"),
-            g("XB5", "ORX1", A="HAD", B="RST", Y="HD"),
-            g("XB6", "ANX1", A="HD", B="CK_FB", Y="HAD")])])
+            g("xpfdb1", "NRX1", A="HD", B="PWRUP_N", Y="RN_D"),
+            g("xpfdb2", "IVX1", A="DN", Y="DN_N"),
+            g("xpfdb3", "IVX1", A="PWRUP_1V8", Y="PWRUP_N"),
+            g("xpfdb4", "ORX1", A="HAD", B="RST", Y="HD"),
+            g("xpfdb5", "ANX1", A="HD", B="CK_FB", Y="HAD")])])
 
 #- REY_PLL_DIVN ---------------------------------------------------------
 DIVN_PINS = ([(VDD, "in"), (VSS, "in"), ("CK", "in"),
@@ -191,16 +173,17 @@ def _divn_columns():
     flop = lambda name, k: g(name, "DFQNX1", D=f"QN{k}", CK=_q(k - 1),
                              Q=_q(k), QN=f"QN{k}")
     up, down = range(NDIV // 2), range(NDIV - 1, NDIV // 2 - 1, -1)
-    a = [buf("XA0", -1)]
+    #- xdiva0 and xdiva1 are the oscillator's output buffer
+    a = [buf("xdiva2", -1)]
     for k in up:
-        a.append(flop(f"XA{len(a)}", k))
+        a.append(flop(f"xdiva{len(a) + 2}", k))
         if k != up[-1]:
-            a.append(buf(f"XA{len(a)}", k))
+            a.append(buf(f"xdiva{len(a) + 2}", k))
     b = []
     for k in down:
-        b.append(buf(f"XB{len(b)}", k))
-        b.append(flop(f"XB{len(b)}", k))
-    b.append(buf(f"XB{len(b)}", up[-1]))
+        b.append(buf(f"xdivb{len(b)}", k))
+        b.append(flop(f"xdivb{len(b)}", k))
+    b.append(buf(f"xdivb{len(b)}", up[-1]))
     return [("A: CK to its pin, stages 0 and 1", a),
             ("B: stages 3 and 2", b)]
 
@@ -244,9 +227,9 @@ def _lpf_columns():
             cell = "REYPLL_RCUS"
             conn["C"] = "VCTRL"
         if i < n:
-            a.append((f"XA{i}", cell, conn))
+            a.append((f"xlpfa{i}", cell, conn))
         else:
-            b.insert(0, (f"XB{NRCU - 1 - i}", cell, conn))
+            b.insert(0, (f"xlpfb{NRCU - 1 - i}", cell, conn))
     return [(f"A: R0..R{4*n}, upwards", a),
             (f"B: R{4*n}..R{4*NRCU}, downwards", b)]
 
@@ -255,8 +238,8 @@ LPF = dict(
     cell="REY_PLL_LPF", pins=LPF_PINS,
     title="REY_PLL_LPF: loop filter on VDD_1V8, eight REYPLL_RCU",
     notes=[f"R: {4*NRCU} x 15.3 kOhm in series, VCTRL (R0) to VLPFZ "
-           f"(R{4*NRCU}). C1: {NC1} MiM and 289 fF of XA0's, VLPFZ to "
-           "VDD_1V8. C2: the other 152 fF of XA0's MiM, VCTRL to VDD_1V8",
+           f"(R{4*NRCU}). C1: {NC1} MiM and 289 fF of xlpfa0's, VLPFZ to "
+           "VDD_1V8. C2: the other 152 fF of xlpfa0's MiM, VCTRL to VDD_1V8",
            "MiM bottom plates (A) on VDD_1V8, so their parasitic to "
            "substrate does not load VCTRL"],
     columns=_lpf_columns())
@@ -293,146 +276,6 @@ def columns(blk):
             #- the layout's name above the cell, clear of every label
             sh.text(name, x - 60, y + min(ys) - 32, 0.25)
             y += max(ys) + 70
-    return sh
-
-
-#- --------------------------------------------------------------------
-#- The layout's own blocks
-#- --------------------------------------------------------------------
-#- Two blocks of logic, each two columns of rey_tr cells on a shared
-#- guard ring, about as high as the ring oscillator:
-#-
-#-   REY_PLL_DIVB   the oscillator's output buffer and the divider
-#-   REY_PLL_PFDC   the phase detector, with the control logic on top
-#-
-#- The instances are those of the schematics. A net that is inside one
-#- schematic block gets that block's name in front, since two of them
-#- can use the same.
-def _lines(blk, insts, flip=()):
-    """The subckt lines of the instances in one layout column."""
-    pins = {p for p, _ in blk["pins"]}
-    pre = blk["cell"].split("_")[-1] + "_"
-    net = lambda n: n if n in pins or n in (VDD, VSS) else pre + n
-    out = []
-    for name, cell, conn in insts:
-        nodes = [conn.get(p, {"AVDD": VDD, "AVSS": VSS}.get(p))
-                 for p in PORTS[cell]]
-        out.append([" ".join(net(n) for n in nodes) + f" {cell}",
-                    name in flip])
-    return out
-
-
-def _numbered(cols):
-    """X<column><number>, from the bottom. A cell can stand on its head."""
-    return [f"X{'ABCDE'[c]}{k} {line}" + (" angle=MX" if flip else "")
-            for c, col in enumerate(cols) for k, (line, flip) in enumerate(col)]
-
-
-def _subckt(cell, pins, lines):
-    return "\n".join([f".subckt {cell} " + " ".join(pins)] + lines
-                     + [".ends"]) + "\n"
-
-
-def divb():
-    #- the buffer: a small inverter that loads the ring and a big one
-    buf = dict(cell="REY_PLL_BUF", pins=[("N6", "in"), ("CK", "out")])
-    a, b = (c[1] for c in DIVN["columns"])
-    lines = _numbered([
-        _lines(buf, [g("xo0", "IVX1", A="N6", Y="CKN"),
-                        g("xo1", "IVX4", A="CKN", Y="CK")])
-        + _lines(DIVN, a), _lines(DIVN, b)])
-    pins = [VDD, VSS, "N6"] + [p for p, _ in DIVN["pins"][2:]]
-    inner = ["BUF_CKN"] + [f"DIVN_QN{k}" for k in range(NDIV)] \
-        + [f"DIVN_{_q(k)}" for k in (0, 2)] + ["CK", "DIVN_Q1", "CK_FB"]
-    ports = [("N6", "left"), ("CK_FB", "bottom")] \
-        + [(f"CKO{k}", "top") for k in range(len(TAPS))]
-    return "REY_PLL_DIVB", pins, lines, [(n, "") for n in inner] + ports
-
-
-def pfdc():
-    ctrl = CTRL["columns"][0][1]
-    a, b = (c[1] for c in PFD["columns"])
-    #- every second inverter of the delay line stands on its head, so two
-    #- and two share their supply row
-    lines = _numbered([
-        _lines(PFD, a) + _lines(CTRL, ctrl[:6], ("XA1", "XA3", "XA5")),
-        _lines(PFD, b) + _lines(CTRL, ctrl[6:])])
-    pins = [VDD, VSS] + [p for p, _ in PFD["pins"][2:]] \
-        + [p for p, _ in CTRL["pins"][2:] if p != "PWRUP_1V8"]
-    #- PWRUP_1V8 first: it has the most pins
-    inner = ["PFD_" + n for n in ("HAU", "HAD", "HU", "HD", "RN_U", "RN_D",
-                                  "RST", "DN", "PWRUP_N")] \
-        + ["CTRL_" + n for n in ("PWRUP_N", "KD0", "KD1", "KD2", "KD3",
-                                 "KD4", "PWRUP_NB")]
-    routes = [("PWRUP_1V8", "top")] + [(n, "") for n in inner] \
-        + [(n, "bottom") for n in ("UP", "DN_N", "KICK", "VHI_N", "VLO",
-                                   "CK_FB")] \
-        + [(n, "top") for n in ("CK_REF", "OLL", "OLH")]
-    return "REY_PLL_PFDC", pins, lines, routes
-
-
-def drawn(cell, pins, lines, _routes=None):
-    """The schematic of a layout block, from its subckt lines."""
-    outs = {n for blk in (DIVN, PFD, CTRL) for n, d in blk["pins"]
-            if d == "out"} | {"CK"}
-    cols = {}
-    for line in lines:
-        name, *nodes = line.replace(" angle=MX", "").split()
-        ref = nodes.pop()
-        conn = {p: n for p, n in zip(PORTS[ref], nodes)
-                if p not in ("AVDD", "AVSS")}
-        cols.setdefault(name[1], []).append((name, ref, conn))
-    return columns(dict(
-        cell=cell, pins=[(p, "out" if p in outs else "in") for p in pins],
-        title=f"{cell}: a block of the layout",
-        notes=["The same instances as in the schematics of REY_PLL, put "
-               "together as they stand in the layout"],
-        columns=[(f"{c}, from the bottom", cols[c]) for c in sorted(cols)]))
-
-
-def write_spi(path):
-    """cic/pll.spi: the logic blocks and the filter, for cicpy compile."""
-    with open(path, "w") as f:
-        f.write("* The blocks of REY_PLL's layout that cicpy compiles "
-                "(cic/pll.json).\n* GENERATED by py/gen_pll.py, do not "
-                "edit. The instance letter is the column.\n\n")
-        for cell, pins, lines, _ in (divb(), pfdc()):
-            f.write(_subckt(cell, pins, lines) + "\n")
-        lines = []
-        for _label, insts in LPF["columns"]:
-            for name, cell, conn in insts:
-                lines.append(f"{name} " + " ".join(conn[p] for p in PORTS[cell])
-                             + f" {BUILD[cell]}")
-        f.write(_subckt(LPF["cell"], [p for p, _ in LPF["pins"]], lines))
-
-
-def write_top(path):
-    """cic/REY_PLL_lay.spi: what the sidecar REY_PLL.py places."""
-    ring = [VDD, VSS, "VBP", "VCTRL", "N6"]
-    bias = [VDD, VSS, "TRIM0", "TRIM1", "TRIM2", "VBP"]
-    blocks = [("xring", "REY_PLL_RING", ring),
-              ("xdivb",) + divb()[:2], ("xpfdc",) + pfdc()[:2],
-              ("xcp", "REY_PLL_CP", [p for p, _ in CP_PINS]),
-              ("xbias", "REY_PLL_ROSC_BIAS", bias),
-              ("xlpf", "REY_PLL_LPF", [p for p, _ in LPF["pins"]])]
-    with open(path, "w") as f:
-        f.write("* REY_PLL's layout has a hierarchy of its own. LVS "
-                "compares it with the schematic.\n* GENERATED by "
-                "py/gen_pll.py, do not edit.\n")
-        for _, cell, pins in blocks:
-            f.write(_subckt(cell, pins, []))
-        f.write(_subckt("REY_PLL", [p for p, _ in TOP_PINS],
-                        [f"{n} {' '.join(p)} {c}" for n, c, p in blocks]))
-
-
-def ring():
-    """The seven stages of the oscillator, for the sidecar REY_PLL_RING.py."""
-    sh = sheet("REY_PLL_RING", [(VDD, "in"), (VSS, "in"), ("VBP", "in"),
-                                ("VCTRL", "in"), ("N6", "out")],
-               "REY_PLL_RING: seven current starved stages, xstg[k] drives N<k>")
-    sh.inst(P + "REY_PLL_ROSC_STAGE.sym", "xstg[6:0]", -400, -350,
-            VDD_1V8=VDD, VSS=VSS, VBP="VBP", VCTRL="VCTRL",
-            A="N5,N4,N3,N2,N1,N0,N6", Y="N6,N5,N4,N3,N2,N1,N0")
     return sh
 
 
@@ -605,81 +448,6 @@ def main():
     s.write(outdir)
     subs[s.cell] = s
     top(subs).write(outdir)
-    cic = os.path.join(os.path.dirname(__file__), "..", "cic")
-    for s in (ring(), drawn(*divb()), drawn(*pfdc())):
-        s.write(outdir)
-    write_spi(os.path.join(cic, "pll.spi"))
-    write_top(os.path.join(cic, "REY_PLL_lay.spi"))
-    write_json(os.path.join(cic, "pll.json"))
-
-
-#- --------------------------------------------------------------------
-#- cic/pll.json: how the layout blocks are drawn
-#- --------------------------------------------------------------------
-def _logic(cell, routes):
-    """Columns that share their guard rings, VSS on a rail below and
-    VDD_1V8 on one above. addNetRoute finds the way for each net: on the
-    pin layer or the one over it where a straight wire is clear, or on M4
-    with M3 sideways. The nets are routed in the order given."""
-    return {"name": cell, "class": "cIcCore::LayoutCell",
-            "noPrefix": 1, "composite": 1, "alternateGroup": 1,
-            "overlapCells": 1, "noPowerRoute": 1, "boundaryIgnoreRouting": 0,
-            "meta": {"noSchematic": True},
-            "afterRoute": [
-                {"addColumnRails": [VSS, VDD]},
-                {"addNetRoutes": [[f"^{n}$", o] for n, o in routes]}],
-            "afterPaint": {"resetOrigin": 1}}
-
-
-def _filter():
-    """The MiMs cover each RCU on M4/M5 (met3/met4): unrelated met3 must
-    keep 1.34 um from a MiM, and via2/via3 keep clear of it too. So the
-    resistor stays on M2, VCTRL and VLPFZ leave sideways on M3 and climb
-    to M5 only on their bars outside the cells. The top plates join along
-    the bottom margins of the cells on M5, the bottom plates (VDD_1V8) by
-    a strap per column."""
-    n = NRCU // 2
-    d = []
-    for L, insts in zip("AB", (c[1] for c in LPF["columns"])):
-        for name, _cell, conn in insts:
-            for k in range(3):
-                d.append(["M2", conn[f"N{k}"],
-                          f"{name}:N{k}-|--{name}:P{k+1}", "track1"])
-        for k in range(1, n):
-            d.append(["M2", dict((i[0], i[2]) for i in insts)[f"X{L}{k}"]["P0"],
-                      f"X{L}{k-1}:N3-|--X{L}{k}:P0", "track1"])
-        d += [["M4", VDD, f"X{L}\\d+:A||rail_t_{VDD}", ""],
-              ["M2", VSS, f"X{L}\\d+:BR||rail_t_{VSS}", ""]]
-    #- over from the first column to the second, at the top
-    d.append(["M3", _r(4*n), f"XA{n-1}:N3-XB{n-1}:N3", ""])
-    d += [["M5", "VLPFZ", f"XA{k}:B-XB{k}:B", ""] for k in range(n)]
-    d += [["M3", "VCTRL", "XA0:P0-rail_l_VCTRL", ""],
-          ["M5", "VCTRL", "XA0:C-rail_l_VCTRL", ""],
-          ["M3", "VLPFZ", "XB0:P0-rail_r_VLPFZ", ""]]
-    d += [["M5", "VLPFZ", f"XB{k}:B-rail_r_VLPFZ", ""] for k in range(n)]
-    return {"name": LPF["cell"], "class": "cIcCore::LayoutCell",
-            "noPrefix": 1, "composite": 1, "noPowerRoute": 1,
-            "boundaryIgnoreRouting": 0, "meta": {"noSchematic": True},
-            #- the rails on M2 and above the cells only: on li they come
-            #- too close to the RCUs' own
-            "afterPlace": [{"addRouteRings": [
-                ["M2", VSS, "t", 4, 2], ["M2", VDD, "t", 4, 2],
-                ["M5", "VCTRL", "l", 1, 2], ["M5", "VLPFZ", "r", 1, 2]]},
-                {"addPowerRings": []}],
-            "beforeRoute": {"addDirectedRoutes": d},
-            "afterPaint": {"resetOrigin": 1}}
-
-
-def write_json(path):
-    import json
-    cells = [_logic(b[0], b[3]) for b in (divb(), pfdc())] + [_filter()]
-    with open(path, "w") as f:
-        json.dump({"comment": [
-            "The logic blocks and the filter of REY_PLL's layout, compiled",
-            "with cicpy (cd work && make cic, through cic/ip.json).",
-            "GENERATED by py/gen_pll.py, do not edit."], "cells": cells},
-            f, indent=4)
-    log.info(f"{path}: {len(cells)} cells")
 
 
 if __name__ == "__main__":

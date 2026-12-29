@@ -1,16 +1,11 @@
 {
     "comment" : [
-        "REY_PLL's ciccreator cells, compiled with cicpy: cd work && make cic",
-        "lpf.json: loop filter unit cells, prefixed REYPLL_",
-        "pll.json: the digital blocks on rey_tr cells, unprefixed (noPrefix),",
-        "named as their xschem schematics"
-    ],
-    "library" : [
-        "../../rey_tr_sky130a/design/REY_TR_SKY130A.cic"
+        "The unit cells of REY_PLL's loop filter (lpf.json), compiled with",
+        "cicpy and prefixed REYPLL_: cd work && make cic. Every other cell",
+        "is made from its schematic, with make mag"
     ],
     "include" : [
-        "lpf.json",
-        "pll.json"
+        "lpf.json"
     ],
     "cells" : []
 }
