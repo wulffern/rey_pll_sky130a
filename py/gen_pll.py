@@ -14,15 +14,14 @@ oscillator needs (negative Kvco, filter on VDD_1V8, no OTA buffer):
                 swapped: UP SINKS current (the VCO is faster at lower
                 VCTRL), DN sources. VCTRL is parked at VDD_1V8 (slowest)
                 while powered down
-  REY_PLL_LPF   loop filter, eight REYPLL_RCU cells: R = 32 x 15.3 kOhm
+  REY_PLL_LPF   loop filter, eight REYPLL_RCU cells: R = 24 x 15.3 kOhm
                 from VCTRL to VLPFZ, C1 = 7 MiM and most of the eighth
                 from VLPFZ to VDD_1V8 (bottom plates on VDD). C2 is the
                 rest of the eighth, 152 fF, with the oscillator's VCTRL
                 input and the wiring, about 0.2 pF, on top
-  REY_PLL_DIVN  four flop ripple divider, CK/16 is the feedback (the
-                oscillator as laid out reaches 128 MHz in every corner,
-                not 512). CK and every stage are buffered to a pin:
-                CKO<k> is CK/2^k, CK to CK/16
+  REY_PLL_DIVN  six flop ripple divider, CK/64 is the feedback: 512 MHz
+                from 8. CK and every stage are buffered to a pin:
+                CKO<k> is CK/2^k, CK to CK/64
   REY_PLL       the top
 
 The schematics are written with cicpy.eda.schgen; the oscillator comes
@@ -44,11 +43,12 @@ P = "REY_PLL_SKY130A/"
 VDD, VSS = "VDD_1V8", "VSS"
 SUP = dict(AVDD=VDD, AVSS=VSS)
 
-NDIV = 4                  # flops in the divider
-NFB = 4                   # feedback after this many: CK/16
+NDIV = 6                  # flops in the divider
+NFB = 6                   # feedback after this many: CK/64
 FREF = 8                  # MHz
-TAPS = range(-1, 4)       # CK itself, Q0 (CK/2) .. CK_FB (CK/16)
+TAPS = range(-1, 6)       # CK itself, Q0 (CK/2) .. CK_FB (CK/64)
 NRCU = 8                  # loop filter unit cells
+NRR = 6                   # of which this many have their resistor in the loop
 NOTE = 110                # characters a line of notes on a sheet
 NC1 = 7                   # of which C1 only; the first cell, a REYPLL_RCUS,
                           # has its MiM split in 289 fF of C1 and 152 of C2
@@ -173,19 +173,19 @@ def _divn_columns():
     flop = lambda name, k: g(name, "DFQNX1", D=f"QN{k}", CK=_q(k - 1),
                              Q=_q(k), QN=f"QN{k}")
     up, down = range(NDIV // 2), range(NDIV - 1, NDIV // 2 - 1, -1)
-    #- xdiva0 and xdiva1 are the oscillator's output buffer
-    a = [buf("xdiva2", -1)]
+    a = [buf("xdiva0", -1)]
     for k in up:
-        a.append(flop(f"xdiva{len(a) + 2}", k))
+        a.append(flop(f"xdiva{len(a)}", k))
         if k != up[-1]:
-            a.append(buf(f"xdiva{len(a) + 2}", k))
+            a.append(buf(f"xdiva{len(a)}", k))
     b = []
     for k in down:
         b.append(buf(f"xdivb{len(b)}", k))
         b.append(flop(f"xdivb{len(b)}", k))
     b.append(buf(f"xdivb{len(b)}", up[-1]))
-    return [("A: CK to its pin, stages 0 and 1", a),
-            ("B: stages 3 and 2", b)]
+    half = NDIV // 2
+    return [(f"A: CK to its pin, stages 0 to {half - 1}", a),
+            (f"B: stages {NDIV - 1} to {half}", b)]
 
 
 DIVN = dict(
@@ -203,42 +203,45 @@ LPF_PINS = [(VDD, "in"), (VSS, "in"), ("VCTRL", "in"), ("VLPFZ", "in")]
 
 
 def _r(j):
-    return {0: "VCTRL", 4*NRCU: "VLPFZ"}.get(j, f"R{j}")
+    return {0: "VCTRL", 4*NRR: "VLPFZ"}.get(j, f"R{j}")
 
 
 def _lpf_columns():
-    """Two columns of four cells: up the first and down the second. The
-    current goes through a cell of the second from its top to its
-    bottom, so every hop is between neighbours."""
-    n = NRCU // 2
-    a, b = [], []
-    for i in range(NRCU):
-        conn = {}
-        for k in range(4):
-            r0, r1 = _r(4*i + k), _r(4*i + k + 1)
-            if i < n:
-                conn[f"P{k}"], conn[f"N{k}"] = r0, r1
-            else:
-                conn[f"N{3-k}"], conn[f"P{3-k}"] = r0, r1
-        conn.update(BR=VSS, A=VDD, B="VLPFZ")
-        cell = "REYPLL_RCU"
-        #- C2 is in the first cell, at VCTRL's end of the resistor
-        if i < NRCU - NC1:
-            cell = "REYPLL_RCUS"
-            conn["C"] = "VCTRL"
-        if i < n:
-            a.append((f"xlpfa{i}", cell, conn))
-        else:
-            b.insert(0, (f"xlpfb{NRCU - 1 - i}", cell, conn))
-    return [(f"A: R0..R{4*n}, upwards", a),
-            (f"B: R{4*n}..R{4*NRCU}, downwards", b)]
+    """Two columns of four cells. The resistor goes up the first and down
+    the second, and crosses under the top cells: every hop is between
+    neighbours. The resistors of the top cells hang on the crossing, and
+    carry no current."""
+    n, top = NRCU // 2, NRR // 2
+    cols = []
+    for col in "ab":
+        cells = []
+        for i in range(n):
+            #- the nets from the bottom of the cell to the top
+            nets = [4*i + k for k in range(5)]
+            if col == "b":
+                nets = [4*NRR - k for k in nets]
+            nets = ([_r(k) for k in nets] if i < top else
+                    [_r(4*top)] + [f"T{col.upper()}{k}" for k in range(1, 5)])
+            conn = {}
+            for k in range(4):
+                conn[f"P{k}"], conn[f"N{k}"] = nets[k], nets[k + 1]
+            conn.update(BR=VSS, A=VDD, B="VLPFZ")
+            cell = "REYPLL_RCU"
+            #- C2 is in the first cell, at VCTRL's end of the resistor
+            if col == "a" and i < NRCU - NC1:
+                cell = "REYPLL_RCUS"
+                conn["C"] = "VCTRL"
+            cells.append((f"xlpf{col}{i}", cell, conn))
+        cols.append(cells)
+    return [(f"A: R0..R{4*top}, upwards", cols[0]),
+            (f"B: R{4*top}..R{4*NRR}, downwards", cols[1])]
 
 
 LPF = dict(
     cell="REY_PLL_LPF", pins=LPF_PINS,
     title="REY_PLL_LPF: loop filter on VDD_1V8, eight REYPLL_RCU",
-    notes=[f"R: {4*NRCU} x 15.3 kOhm in series, VCTRL (R0) to VLPFZ "
-           f"(R{4*NRCU}). C1: {NC1} MiM and 289 fF of xlpfa0's, VLPFZ to "
+    notes=[f"R: {4*NRR} x 15.3 kOhm in series, VCTRL (R0) to VLPFZ "
+           f"(R{4*NRR}). The top cells' resistors are not in use. C1: {NC1} MiM and 289 fF of xlpfa0's, VLPFZ to "
            "VDD_1V8. C2: the other 152 fF of xlpfa0's MiM, VCTRL to VDD_1V8",
            "MiM bottom plates (A) on VDD_1V8, so their parasitic to "
            "substrate does not load VCTRL"],
@@ -285,73 +288,46 @@ def columns(blk):
 CP_PINS = [(VDD, "in"), (VSS, "in"), ("VBP", "in"), ("UP", "in"),
            ("DN_N", "in"), ("VHI_N", "in"), ("VLO", "in"), ("KICK", "in"),
            ("VCTRL", "out"), ("VLPFZ", "out")]
-#- the pump's PMOS: NMIR_S units in series, gates common, so one device a
-#- third as wide as the oscillator's 8C5F0 unit and three times as long:
-#- a ninth of its current, about 0.3 uA (N = 16 and the filter want that)
+#- the pump's mirrors: one 2C5F0, a quarter of the oscillator's unit, and an
+#- nmos pair. Small devices on purpose: their charge lands on VCTRL when a
+#- switch opens, and a difference between UP and DN only gives a constant
+#- phase error, UP is on for half a nanosecond in lock
 MIR = "REYATR_LVT_PCH_2C5F0"
-NMIR_S = 3
 NMIR = "REYATR_NCH_4C5F0"
 SWP, SWN = "REYATR_PCH_2C1F2", "REYATR_NCH_2C1F2"
 BIG_P, BIG_N = "REYATR_PCH_4C1F2", "REYATR_NCH_4C1F2"
-
-
-def _pmir(sh, name, x, y, **first):
-    """The mirror device <name>: <name>0 at the top, height y, down to
-    <name>2, whose drain is the current. `first` is what <name>0's
-    source is on. Returns that drain."""
-    for k in range(NMIR_S):
-        conn = first if k == 0 else {}
-        sh.inst(A + MIR + ".sym", f"{name}{k}", x, y + 120*k, G="VBP",
-                B=VDD, **conn)
-        if k:
-            sh.wlab(*sh.pin(f"{name}{k-1}", "D"), *sh.pin(f"{name}{k}", "S"),
-                    RIGHT, f"{'S' if name == 'xmpu' else 'N'}{k}")
-    return sh.pin(f"{name}{NMIR_S - 1}", "D")
 
 
 def cp():
     sh = sheet("REY_PLL_CP", CP_PINS,
                "REY_PLL_CP: charge pump, UP sinks and DN sources (negative "
                "Kvco)")
-    top = -640 - 120*(NMIR_S - 1)
-    sh.text(f"Icp from the oscillator bias: {NMIR_S} LVT_PCH_2C5F0 in series "
-            "on VBP, about 0.3 uA", -1450, top, 0.3)
     #- The switches stand at the rails, the mirrors at VCTRL. The other
     #- way round the mirror's nodes drift to its rail while the switch is
-    #- off, and that charge, about 6 fC an UP pulse whatever the pump
-    #- current is, lands on VCTRL
-    #- source branch: the DN switch, then the mirror
-    x = -1200
-    ytop = -500 - 120*(NMIR_S - 1)
-    sh.inst(A + SWP + ".sym", "xmpd", x, ytop, G="DN_N", S=VDD, B=VDD)
-    xu, yu = _pmir(sh, "xmpu", x, ytop + 120)
-    sh.wlab(*sh.pin("xmpd", "D"), *sh.pin("xmpu0", "S"), RIGHT, "VPS")
-    #- sink branch: the mirror, then the UP switch
-    sh.inst(A + NMIR + ".sym", "xmns", x, -230, G="VBN", B=VSS)
-    sh.inst(A + SWN + ".sym", "xmnu", x, -110, G="UP", S=VSS, B=VSS)
-    sh.wlab(*sh.pin("xmns", "S"), *sh.pin("xmnu", "D"), RIGHT, "VNS")
-    #- the output between the mirrors
-    xd, yd = xu, yu
-    xs, ys = sh.pin("xmns", "D")
-    sh.path((xd, yd), (xd, (yd + ys)//2))
-    sh.path((xs, ys), (xs, (yd + ys)//2))
-    sh.wire(xd, (yd + ys)//2, xd + 120, (yd + ys)//2)
-    sh.lab(xd + 120, (yd + ys)//2, RIGHT, "VCTRL")
-    #- the NMOS mirror's reference: a PMOS copy into a diode
-    x = -850
-    xa, ya = _pmir(sh, "xmpn", x, ytop, S=VDD)
-    sh.inst(A + NMIR + ".sym", "xmnd", x, -110, G="VBN", S=VSS, B=VSS)
-    xb, yb = sh.pin("xmnd", "D")
-    sh.wlab(xa, ya, xb, yb, RIGHT, "VBN")
-
+    #- off, and that charge lands on VCTRL. The reference has the same
+    #- switches, always on, so both sides of a mirror see the same.
+    #- The names are places in the layout: a column, and from the bottom
+    ref = lambda c: A + c + ".sym"
+    for x, title, sp, mp, mn, sn in (
+            (-850, "Output: DN sources, UP sinks",
+             ("xp3", "DN_N", "VPS"), ("xp2", "VCTRL"), ("xn2", "VCTRL"),
+             ("xn3", "UP", "VNS")),
+            (-1250, "Reference",
+             ("xp0", VSS, "VPR"), ("xp1", "VBN"), ("xn1", "VBN"),
+             ("xn0", VDD, "VNR"))):
+        sh.text(title, x - 100, -640, 0.3)
+        sh.inst(ref(SWP), sp[0], x, -540, G=sp[1], S=VDD, B=VDD)
+        sh.inst(ref(MIR), mp[0], x, -420, G="VBP", B=VDD)
+        sh.wlab(*sh.pin(sp[0], "D"), *sh.pin(mp[0], "S"), RIGHT, sp[2])
+        sh.inst(ref(NMIR), mn[0], x, -260, G="VBN", B=VSS)
+        sh.wlab(*sh.pin(mp[0], "D"), *sh.pin(mn[0], "D"), RIGHT, mp[1])
+        sh.inst(ref(SWN), sn[0], x, -140, G=sn[1], S=VSS, B=VSS)
+        sh.wlab(*sh.pin(mn[0], "S"), *sh.pin(sn[0], "D"), RIGHT, sn[2])
     sh.text("Parking and kick", -550, -640)
     x = -500
-    sh.inst(A + BIG_P + ".sym", "xmph", x, -500, G="VHI_N", S=VDD,
-            D="VCTRL", B=VDD)
-    sh.inst(A + BIG_N + ".sym", "xmnl", x, -300, G="VLO", D="VCTRL",
-            S=VSS, B=VSS)
-    sh.inst(A + BIG_N + ".sym", "xmnk", x, -110, G="KICK", D="VLPFZ",
-            S=VSS, B=VSS)
+    sh.inst(ref(BIG_P), "xp4", x, -500, G="VHI_N", S=VDD, D="VCTRL", B=VDD)
+    sh.inst(ref(BIG_N), "xk1", x, -300, G="VLO", D="VCTRL", S=VSS, B=VSS)
+    sh.inst(ref(BIG_N), "xk0", x, -110, G="KICK", D="VLPFZ", S=VSS, B=VSS)
     sh.text("VHI_N low: VCTRL to VDD_1V8 (powered down, or OLH)",
             -550, -20, 0.3)
     sh.text("VLO high: VCTRL to VSS (OLL). KICK pulls C1 down at power up",

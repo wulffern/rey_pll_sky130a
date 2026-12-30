@@ -16,7 +16,8 @@ class REY_PLL_PFDC(SidecarCell):
         """The rails, and the nets in the order they are routed. PWRUP_1V8
         is first, since it has the most pins."""
         super().afterRoute(layout)
-        layout.addColumnRails("VSS", "VDD_1V8")
+        layout.addColumnRails("VSS", "VDD_1V8", straps=["M2"],
+                              shared="left")
         layout.addNetRoute("^PWRUP_1V8$", "top")
         for net in ("HAU", "HAD", "HU", "HD", "RN_U", "RN_D", "RST", "DN",
                     "xpfd_PWRUP_N", "xctrl_PWRUP_N", "KD0", "KD1", "KD2",

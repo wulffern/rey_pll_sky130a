@@ -4,72 +4,67 @@ VCTRL at 0, 0.6, 1.2 and 1.8 V (relative to VDD_1V8) and measures the
 frequency over 10 periods, 100 ns into each step. `trim.py` prints the
 range per trim code and the codes whose range holds a target frequency.
 
-**The extracted results are from the previous layout, `64c6717`.** The new
-one, of 2026-12-29, has not been simulated. It has no REY_PLL_ROSC to
-extract: the ring, the bias and the output buffer are three blocks of
-REY_PLL. The extracted REY_PLL gives the oscillator's range with OLH and
-OLL.
-
 ```bash
 cd sim/REY_PLL_ROSC
 make netlist
-cicsim run --name Sch_etc --threads 8 tran Sch Gt "Ktt,Kss,Kff,Ksf,Kfs" "Tl,Tt,Th" "Vl,Vt,Vh"
-python3 trim.py 512 output_tran/tran_SchGt*.log
+cicsim run --name Lay_etc --threads 8 tran Lay Gt "Ktt,Kss,Kff,Ksf,Kfs" "Tl,Tt,Th" "Vl,Vt,Vh"
+python3 trim.py 512 output_tran/tran_LayGt*.log
 ```
 
-**Schematic against extracted.** CK at VCTRL = 0, the oscillator's
-fastest, typical corner:
+The layout has no cell for the whole oscillator. The extracted view is
+`rosc_lay.spi`, which puts the extracted REY_PLL_ROSC_BIAS, REY_PLL_ROSC_MIR
+and REY_PLL_RING together. Extract those three first, with `make lpe
+CELL=<cell>` in `work/`.
 
-| Trim code | Schematic, MHz | Extracted, MHz |
-|:---------:|:--------------:|:--------------:|
-| 0         | 509            | 211            |
-| 1         | 545            | 226            |
-| 2         | 589            | 245            |
-| 3         | 638            | 265            |
-| 4         | 704            | 291            |
-| 5         | 775            | 318            |
-| 6         | 862            | 346            |
-| 7         | 953            | 371            |
+**Trim codes, extracted, 512 MHz.** Swept with VCTRL at 20 and 70 % of the
+supply, for five processes, -40 and 125 C and 1.7 and 1.9 V (December 2026).
+A code works for a process if 512 MHz is between the two in all four of its
+corners. Each column is the narrowest range over those four:
 
-The extraction (capacitance only) puts about 10 fF of wiring on each ring
-node, more than the devices' own load. In the slow corners at -40 C and
-1.7 V the extracted oscillator's fastest is 146 to 189 MHz (ss) and 169 to
-241 MHz (sf) over the trim codes. That is why the PLL locks at 128 MHz and
-not at 512 MHz.
+| Trim code | tt, MHz    | ss, MHz    | ff, MHz    | sf, MHz    | fs, MHz    |
+|:---------:|:----------:|:----------:|:----------:|:----------:|:----------:|
+| 0 | 351 to 492 | 261 to 364 | **478 to 662** | 262 to 385 | **448 to 596** |
+| 1 | **372 to 515** | 277 to 381 | **505 to 693** | 280 to 405 | **472 to 621** |
+| 2 | **399 to 543** | 298 to 401 | 538 to 732 | 303 to 429 | **501 to 652** |
+| 3 | **428 to 574** | 322 to 422 | 576 to 773 | 328 to 456 | 533 to 682 |
+| 4 | **469 to 614** | 355 to 450 | 627 to 826 | 364 to 490 | 578 to 723 |
+| 5 | 514 to 656 | 391 to 478 | 683 to 884 | **404 to 527** | 625 to 762 |
+| 6 | 575 to 706 | 440 to 510 | 759 to 955 | **459 to 570** | 687 to 811 |
+| 7 | 652 to 762 | **500 to 544** | 854 to 1039 | 530 to 616 | 760 to 861 |
 
-**Trim codes, schematic, 512 MHz.** The 45 corners (five processes, -40,
-27 and 125 C, 1.7, 1.8 and 1.9 V) were swept on the schematic for the
-original 512 MHz target. For every process there is a trim code that
-reaches 512 MHz inside the VCTRL range at every temperature and supply:
+A code that works is in bold.
 
-| Process | Codes that work over all T and V |
-|:-------:|:--------------------------------:|
-| Ktt     | 1..6                             |
-| Kss     | 4..7                             |
-| Kff     | 0..1                             |
-| Ksf     | 3..5                             |
-| Kfs     | 0..7                             |
+**At 512 MHz, at the code in use.** VCTRL in ten steps from 8 to 78 % of the
+supply:
 
-**Trim codes, extracted, 128 MHz.** The same 45 corners on the extracted
-oscillator, all eight codes, VCTRL from 0 to VDD_1V8 in nine steps
-(December 2026):
+| Process | Code | T, C | VDD, V | VCTRL, V | Kvco, MHz/V | Supply current, uA |
+|:-------:|:----:|-----:|-------:|---------:|------------:|-------------------:|
+| tt | 3 | 27 | 1.8 | 0.82 | 293 | 103 |
+| tt | 3 | -40 | 1.7 | 0.58 | 292 | 99 |
+| tt | 3 | -40 | 1.9 | 0.85 | 370 | 107 |
+| tt | 3 | 125 | 1.7 | 0.80 | 258 | 102 |
+| tt | 3 | 125 | 1.9 | 1.05 | 293 | 120 |
+| ss | 7 | -40 | 1.7 | 0.55 | 197 | 111 |
+| ss | 7 | -40 | 1.9 | 1.00 | 388 | 128 |
+| ss | 7 | 125 | 1.7 | 0.91 | 198 | 114 |
+| ss | 7 | 125 | 1.9 | 1.27 | 251 | 129 |
+| ff | 0 | -40 | 1.7 | 0.75 | 395 | 91 |
+| ff | 0 | -40 | 1.9 | 0.98 | 407 | 102 |
+| ff | 0 | 125 | 1.7 | 0.99 | 299 | 106 |
+| ff | 0 | 125 | 1.9 | 1.22 | 316 | 137 |
+| sf | 6 | -40 | 1.7 | 0.59 | 293 | 112 |
+| sf | 6 | -40 | 1.9 | 0.90 | 422 | 121 |
+| sf | 6 | 125 | 1.7 | 0.89 | 285 | 111 |
+| sf | 6 | 125 | 1.9 | 1.14 | 338 | 125 |
+| fs | 1 | -40 | 1.7 | 0.71 | 337 | 92 |
+| fs | 1 | -40 | 1.9 | 0.98 | 368 | 103 |
+| fs | 1 | 125 | 1.7 | 0.91 | 223 | 105 |
+| fs | 1 | 125 | 1.9 | 1.18 | 284 | 133 |
 
-| Process | Codes that work over all T and V | Used | VCTRL room to VSS / VDD, V | Kvco at 128 MHz, MHz/V |
-|:-------:|:--------------------------------:|:----:|:--------------------------:|:----------------------:|
-| Ktt     | 0..5                             | 0    | 0.68 / 0.57                | 238 to 365 |
-| Kss     | 0..7                             | 6    | 0.56 / 0.57                | 183 to 280 |
-| Kff     | 0..3                             | 0    | 0.93 / 0.36                | 190 to 386 |
-| Ksf     | 0..4                             | 1    | 0.56 / 0.59                | 213 to 363 |
-| Kfs     | 0..7                             | 0    | 0.80 / 0.58                | 256 to 360 |
-
-The code used is the one that leaves VCTRL the most room. The codes that fail
-are too fast, at high temperature and supply first: 128 MHz would need VCTRL
-above VDD_1V8. Kvco is the slope over 80 mV around 128 MHz, its range is over temperature and
-supply. `tran.spi` as it stands does not repeat this sweep: it steps VCTRL
-in 0.6 V and cannot measure below 100 MHz.
+Kvco is the slope between the two steps around 512 MHz. The supply current is
+that of the bias, the ring and its output buffer.
 
 **Start-up.** `startup.spi` starts the bias from a 10 us and a 100 ns
-supply ramp at codes 0 and 7 in the five extreme corners, on the
-schematic. The start-up circuit turns off in every corner (XST at most
-20 mV). `iext.spi` runs the ring from an ideal bias current
-(REY_PLL_ROSC_IEXT).
+supply ramp at codes 0 and 7. On the extracted oscillator, tt and ss at
+-40 C and 1.7 V, the ring runs in all eight cases, and the start-up circuit
+is off afterwards (XST at most 0.2 mV). The other corners have not been run.

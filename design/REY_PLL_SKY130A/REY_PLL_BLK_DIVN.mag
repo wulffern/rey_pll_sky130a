@@ -1,0 +1,48 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1798585200
+<< checkpaint >>
+rect 0 0 3392 10304
+<< metal3 >>
+rect 706 0 766 60
+rect 226 10244 286 10304
+rect 66 10244 126 10304
+rect 1186 10244 1246 10304
+rect 2626 10244 2686 10304
+rect 3106 10244 3166 10304
+rect 1826 10244 1886 10304
+rect 1506 10244 1566 10304
+rect 2466 0 2526 60
+<< metal1 >>
+rect 0 10112 3392 10304
+rect 0 0 3392 192
+use REY_PLL_DIVN xdivn ../REY_PLL_SKY130A
+transform 1 0 0 0 1 0
+box 0 0 3392 10304
+<< labels >>
+flabel metal3 s 706 0 766 60 0 FreeSans 400 0 0 0 CK
+port 1 nsew signal bidirectional
+flabel metal3 s 226 10244 286 10304 0 FreeSans 400 0 0 0 CKO0
+port 2 nsew signal bidirectional
+flabel metal3 s 66 10244 126 10304 0 FreeSans 400 0 0 0 CKO1
+port 3 nsew signal bidirectional
+flabel metal3 s 1186 10244 1246 10304 0 FreeSans 400 0 0 0 CKO2
+port 4 nsew signal bidirectional
+flabel metal3 s 2626 10244 2686 10304 0 FreeSans 400 0 0 0 CKO3
+port 5 nsew signal bidirectional
+flabel metal3 s 3106 10244 3166 10304 0 FreeSans 400 0 0 0 CKO4
+port 6 nsew signal bidirectional
+flabel metal3 s 1826 10244 1886 10304 0 FreeSans 400 0 0 0 CKO5
+port 7 nsew signal bidirectional
+flabel metal3 s 1506 10244 1566 10304 0 FreeSans 400 0 0 0 CKO6
+port 8 nsew signal bidirectional
+flabel metal3 s 2466 0 2526 60 0 FreeSans 400 0 0 0 CK_FB
+port 9 nsew signal bidirectional
+flabel metal1 s 0 10112 3392 10304 0 FreeSans 400 0 0 0 VDD_1V8
+port 10 nsew power bidirectional
+flabel metal1 s 0 0 3392 192 0 FreeSans 400 0 0 0 VSS
+port 11 nsew ground bidirectional
+<< properties >>
+string FIXED_BBOX 0 0 3392 10304
+<< end >>

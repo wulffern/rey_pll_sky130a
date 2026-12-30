@@ -26,10 +26,9 @@ include ../tech/make/core.make
 lpe: NETGENSETUP = netgen_lpe_setup.tcl
 
 #- The whole layout, in the order the cells need each other. `make mag`
-#- makes a cell from its schematic and its sidecar. REY_PLL's sidecar also
-#- makes REY_PLL_RING, REY_PLL_DIVB and REY_PLL_PFDC, which are blocks of
-#- the layout only.
-BLOCKS = REY_PLL_ROSC_STAGE REY_PLL_ROSC_BIAS REY_PLL_CP REY_PLL_LPF REY_PLL
+#- makes a cell from its schematic and its sidecar. REY_PLL_PFDC is a block
+#- of the layout only, and REY_PLL's sidecar makes it.
+BLOCKS = REY_PLL_RINV REY_PLL_RING REY_PLL_ROSC_MIR REY_PLL_ROSC_BIAS REY_PLL_DIVN REY_PLL_CP REY_PLL_LPF REY_PLL
 layout: cic
 	for c in ${BLOCKS}; do ${MAKE} mag CELL=$$c || exit 1; done
 

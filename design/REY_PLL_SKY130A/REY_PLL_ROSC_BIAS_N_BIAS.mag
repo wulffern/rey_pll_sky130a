@@ -1,7 +1,7 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1794178800
+timestamp 1798585200
 << checkpaint >>
 rect 0 0 1600 4960
 << locali >>
@@ -31,7 +31,7 @@ rect 0 520 704 600
 rect 672 4040 992 4120
 rect 544 3720 864 3800
 rect -96 840 96 920
-rect 1056 4120 1120 4200
+rect 672 840 992 920
 << viali >>
 rect 756 1652 808 1704
 rect 848 1652 900 1704
@@ -184,7 +184,7 @@ flabel locali s 544 3720 864 3800 0 FreeSans 400 0 0 0 VG
 port 2 nsew signal bidirectional
 flabel locali s -96 840 96 920 0 FreeSans 400 0 0 0 VSS
 port 3 nsew ground bidirectional
-flabel locali s 1056 4120 1120 4200 0 FreeSans 400 0 0 0 VX
+flabel locali s 672 840 992 920 0 FreeSans 400 0 0 0 VX
 port 4 nsew signal bidirectional
 << properties >>
 string FIXED_BBOX 0 0 1600 4960

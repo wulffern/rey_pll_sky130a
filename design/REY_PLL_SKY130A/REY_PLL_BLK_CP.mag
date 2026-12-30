@@ -1,47 +1,46 @@
 magic
 tech sky130A
 magscale 1 2
-timestamp 1798412400
+timestamp 1798585200
 << checkpaint >>
-rect 0 0 3392 9320
-<< metal3 >>
-rect 1124 9080 1244 9320
-rect 2788 9080 2908 9320
+rect 0 0 5412 6400
 << metal4 >>
-rect 2788 9080 2908 9320
-rect 1124 9080 1244 9320
-rect 1970 0 2090 240
-rect 1629 0 1749 240
-rect 2334 0 2454 240
-<< locali >>
-rect 96 9140 3392 9320
-rect 96 0 3392 180
-<< metal2 >>
-rect 2788 9080 2908 9320
+rect 5224 6160 5344 6400
+rect 1188 6160 1308 6400
+rect 3204 6160 3324 6400
+rect 4744 0 4864 240
+rect 1962 0 2082 240
+rect 734 0 854 240
+<< metal1 >>
+rect 96 6220 5412 6400
+rect 96 0 5412 180
+<< metal3 >>
+rect 4808 6160 4928 6400
+rect 1188 6160 1308 6400
 use REY_PLL_CP xcp ../REY_PLL_SKY130A
 transform 1 0 0 0 1 0
-box 0 0 3392 9320
+box 0 0 5412 6400
 << labels >>
-flabel metal3 s 1124 9080 1244 9320 0 FreeSans 400 0 0 0 DN_N
+flabel metal4 s 5224 6160 5344 6400 0 FreeSans 400 0 0 0 DN_N
 port 1 nsew signal bidirectional
-flabel metal4 s 2788 9080 2908 9320 0 FreeSans 400 0 0 0 KICK
+flabel metal4 s 1188 6160 1308 6400 0 FreeSans 400 0 0 0 KICK
 port 2 nsew signal bidirectional
-flabel metal4 s 1124 9080 1244 9320 0 FreeSans 400 0 0 0 UP
+flabel metal4 s 3204 6160 3324 6400 0 FreeSans 400 0 0 0 UP
 port 3 nsew signal bidirectional
-flabel metal4 s 1970 0 2090 240 0 FreeSans 400 0 0 0 VBP
+flabel metal4 s 4744 0 4864 240 0 FreeSans 400 0 0 0 VBP
 port 4 nsew signal bidirectional
-flabel metal4 s 1629 0 1749 240 0 FreeSans 400 0 0 0 VCTRL
+flabel metal4 s 1962 0 2082 240 0 FreeSans 400 0 0 0 VCTRL
 port 5 nsew signal bidirectional
-flabel locali s 96 9140 3392 9320 0 FreeSans 400 0 0 0 VDD_1V8
+flabel metal1 s 96 6220 5412 6400 0 FreeSans 400 0 0 0 VDD_1V8
 port 6 nsew power bidirectional
-flabel metal2 s 2788 9080 2908 9320 0 FreeSans 400 0 0 0 VHI_N
+flabel metal3 s 4808 6160 4928 6400 0 FreeSans 400 0 0 0 VHI_N
 port 7 nsew signal bidirectional
-flabel metal3 s 2788 9080 2908 9320 0 FreeSans 400 0 0 0 VLO
+flabel metal3 s 1188 6160 1308 6400 0 FreeSans 400 0 0 0 VLO
 port 8 nsew signal bidirectional
-flabel metal4 s 2334 0 2454 240 0 FreeSans 400 0 0 0 VLPFZ
+flabel metal4 s 734 0 854 240 0 FreeSans 400 0 0 0 VLPFZ
 port 9 nsew signal bidirectional
-flabel locali s 96 0 3392 180 0 FreeSans 400 0 0 0 VSS
+flabel metal1 s 96 0 5412 180 0 FreeSans 400 0 0 0 VSS
 port 10 nsew ground bidirectional
 << properties >>
-string FIXED_BBOX 0 0 3392 9320
+string FIXED_BBOX 0 0 5412 6400
 << end >>

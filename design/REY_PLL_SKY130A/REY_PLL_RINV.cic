@@ -1,0 +1,402 @@
+{
+    "cells": [
+        {
+            "class": "REY_PLL_RINV",
+            "x1": 0,
+            "y1": 0,
+            "x2": 84800,
+            "y2": 16000,
+            "layer": "PR",
+            "net": "",
+            "name": "REY_PLL_RINV",
+            "has_pr": false,
+            "abstract": false,
+            "physicalOnly": false,
+            "libcell": false,
+            "ckt": {
+                "class": "",
+                "name": "REY_PLL_RINV",
+                "nodes": [
+                    "A",
+                    "VS",
+                    "VDD_1V8",
+                    "VSS",
+                    "Y"
+                ],
+                "properties": {},
+                "devices": [],
+                "instances": [
+                    {
+                        "class": "",
+                        "name": "xp0",
+                        "nodes": [
+                            "VS",
+                            "A",
+                            "Y",
+                            "VDD_1V8"
+                        ],
+                        "properties": {},
+                        "subcktName": "REYTR_PCHDL",
+                        "groupName": "xp",
+                        "deviceName": "subckt",
+                        "groupTag": "0"
+                    },
+                    {
+                        "class": "",
+                        "name": "xn0",
+                        "nodes": [
+                            "VSS",
+                            "A",
+                            "Y",
+                            "VSS"
+                        ],
+                        "properties": {},
+                        "subcktName": "REYTR_NCHDL",
+                        "groupName": "xn",
+                        "deviceName": "subckt",
+                        "groupTag": "0"
+                    }
+                ]
+            },
+            "children": [
+                {
+                    "class": "Instance",
+                    "x1": 0,
+                    "y1": 0,
+                    "x2": 40000,
+                    "y2": 16000,
+                    "layer": "PR",
+                    "net": "",
+                    "name": "REYTR_NCHDL",
+                    "has_pr": false,
+                    "abstract": false,
+                    "physicalOnly": false,
+                    "libcell": false,
+                    "ckt": {},
+                    "children": [
+                        {
+                            "class": "Port",
+                            "x1": 11200,
+                            "y1": 10500,
+                            "x2": 20800,
+                            "y2": 13500,
+                            "layer": "M1",
+                            "net": "",
+                            "name": "VSS",
+                            "spicePort": true,
+                            "childName": "D"
+                        },
+                        {
+                            "class": "Port",
+                            "x1": 8000,
+                            "y1": 7200,
+                            "x2": 33600,
+                            "y2": 8800,
+                            "layer": "POB",
+                            "net": "",
+                            "name": "A",
+                            "spicePort": true,
+                            "childName": "G"
+                        },
+                        {
+                            "class": "Port",
+                            "x1": 11200,
+                            "y1": 2500,
+                            "x2": 20800,
+                            "y2": 5500,
+                            "layer": "M1",
+                            "net": "",
+                            "name": "Y",
+                            "spicePort": true,
+                            "childName": "S"
+                        },
+                        {
+                            "class": "Port",
+                            "x1": -4800,
+                            "y1": 6000,
+                            "x2": 4800,
+                            "y2": 10000,
+                            "layer": "M1",
+                            "net": "",
+                            "name": "VSS",
+                            "spicePort": true,
+                            "childName": "B"
+                        },
+                        {
+                            "class": "Text",
+                            "x1": 20000,
+                            "y1": 8000,
+                            "x2": 20000,
+                            "y2": 8000,
+                            "layer": "TXT",
+                            "net": "",
+                            "name": "xn0"
+                        }
+                    ],
+                    "instanceName": "xn0",
+                    "angle": "",
+                    "cell": "REYTR_NCHDL",
+                    "libpath": "REY_TR_SKY130A",
+                    "xcell": 0,
+                    "ycell": 0
+                },
+                {
+                    "class": "Instance",
+                    "x1": 40000,
+                    "y1": 0,
+                    "x2": 80000,
+                    "y2": 16000,
+                    "layer": "PR",
+                    "net": "",
+                    "name": "REYTR_PCHDL",
+                    "has_pr": false,
+                    "abstract": false,
+                    "physicalOnly": false,
+                    "libcell": false,
+                    "ckt": {},
+                    "children": [
+                        {
+                            "class": "Port",
+                            "x1": 59200,
+                            "y1": 10500,
+                            "x2": 68800,
+                            "y2": 13500,
+                            "layer": "M1",
+                            "net": "",
+                            "name": "VS",
+                            "spicePort": true,
+                            "childName": "D"
+                        },
+                        {
+                            "class": "Port",
+                            "x1": 46400,
+                            "y1": 7200,
+                            "x2": 72000,
+                            "y2": 8800,
+                            "layer": "POB",
+                            "net": "",
+                            "name": "A",
+                            "spicePort": true,
+                            "childName": "G"
+                        },
+                        {
+                            "class": "Port",
+                            "x1": 59200,
+                            "y1": 2500,
+                            "x2": 68800,
+                            "y2": 5500,
+                            "layer": "M1",
+                            "net": "",
+                            "name": "Y",
+                            "spicePort": true,
+                            "childName": "S"
+                        },
+                        {
+                            "class": "Port",
+                            "x1": 75200,
+                            "y1": 6000,
+                            "x2": 84800,
+                            "y2": 10000,
+                            "layer": "M1",
+                            "net": "",
+                            "name": "VDD_1V8",
+                            "spicePort": true,
+                            "childName": "B"
+                        },
+                        {
+                            "class": "Text",
+                            "x1": 60000,
+                            "y1": 8000,
+                            "x2": 60000,
+                            "y2": 8000,
+                            "layer": "TXT",
+                            "net": "",
+                            "name": "xp0"
+                        }
+                    ],
+                    "instanceName": "xp0",
+                    "angle": "",
+                    "cell": "REYTR_PCHDL",
+                    "libpath": "REY_TR_SKY130A",
+                    "xcell": 0,
+                    "ycell": 0
+                },
+                {
+                    "class": "Rect",
+                    "x1": 36650,
+                    "y1": 7200,
+                    "x2": 43350,
+                    "y2": 9900,
+                    "layer": "PO",
+                    "net": "A"
+                },
+                {
+                    "class": "Rect",
+                    "x1": 37450,
+                    "y1": 7700,
+                    "x2": 39150,
+                    "y2": 9400,
+                    "layer": "PCO",
+                    "net": "A"
+                },
+                {
+                    "class": "Rect",
+                    "x1": 40850,
+                    "y1": 7700,
+                    "x2": 42550,
+                    "y2": 9400,
+                    "layer": "PCO",
+                    "net": "A"
+                },
+                {
+                    "class": "Rect",
+                    "x1": 36650,
+                    "y1": 7700,
+                    "x2": 43350,
+                    "y2": 9400,
+                    "layer": "M1",
+                    "net": "A"
+                },
+                {
+                    "class": "Rect",
+                    "x1": 0,
+                    "y1": 10500,
+                    "x2": 16000,
+                    "y2": 13500,
+                    "layer": "M1",
+                    "net": "VSS"
+                },
+                {
+                    "class": "cIcCore::Route",
+                    "x1": 8000,
+                    "y1": 7200,
+                    "x2": 72000,
+                    "y2": 8800,
+                    "layer": "PR",
+                    "net": "A",
+                    "name": "A",
+                    "has_pr": false,
+                    "abstract": false,
+                    "physicalOnly": false,
+                    "libcell": false,
+                    "ckt": {},
+                    "children": [
+                        {
+                            "class": "Rect",
+                            "x1": 8000,
+                            "y1": 7200,
+                            "x2": 72000,
+                            "y2": 8800,
+                            "layer": "PO",
+                            "net": "A"
+                        },
+                        {
+                            "class": "Text",
+                            "x1": 8000,
+                            "y1": 7200,
+                            "x2": 8000,
+                            "y2": 7200,
+                            "layer": "TXT",
+                            "net": "A",
+                            "name": "A"
+                        }
+                    ]
+                },
+                {
+                    "class": "cIcCore::Route",
+                    "x1": 11200,
+                    "y1": 2500,
+                    "x2": 68800,
+                    "y2": 5500,
+                    "layer": "PR",
+                    "net": "Y",
+                    "name": "Y",
+                    "has_pr": false,
+                    "abstract": false,
+                    "physicalOnly": false,
+                    "libcell": false,
+                    "ckt": {},
+                    "children": [
+                        {
+                            "class": "Rect",
+                            "x1": 11200,
+                            "y1": 2500,
+                            "x2": 68800,
+                            "y2": 5500,
+                            "layer": "M1",
+                            "net": "Y"
+                        },
+                        {
+                            "class": "Text",
+                            "x1": 11200,
+                            "y1": 2500,
+                            "x2": 11200,
+                            "y2": 2500,
+                            "layer": "TXT",
+                            "net": "Y",
+                            "name": "Y"
+                        }
+                    ]
+                },
+                {
+                    "class": "Port",
+                    "x1": 36650,
+                    "y1": 7700,
+                    "x2": 43350,
+                    "y2": 9400,
+                    "layer": "M1",
+                    "net": "",
+                    "name": "A",
+                    "spicePort": true
+                },
+                {
+                    "class": "Port",
+                    "x1": 59200,
+                    "y1": 10500,
+                    "x2": 68800,
+                    "y2": 13500,
+                    "layer": "M1",
+                    "net": "",
+                    "name": "VS",
+                    "spicePort": true
+                },
+                {
+                    "class": "Port",
+                    "x1": 75200,
+                    "y1": 6000,
+                    "x2": 84800,
+                    "y2": 10000,
+                    "layer": "M1",
+                    "net": "",
+                    "name": "VDD_1V8",
+                    "spicePort": true
+                },
+                {
+                    "class": "Port",
+                    "x1": 11200,
+                    "y1": 10500,
+                    "x2": 20800,
+                    "y2": 13500,
+                    "layer": "M1",
+                    "net": "",
+                    "name": "VSS",
+                    "spicePort": true
+                },
+                {
+                    "class": "Port",
+                    "x1": 11200,
+                    "y1": 2500,
+                    "x2": 20800,
+                    "y2": 5500,
+                    "layer": "M1",
+                    "net": "",
+                    "name": "Y",
+                    "spicePort": true
+                }
+            ],
+            "useHalfHeight": false,
+            "alternateGroup": false,
+            "noPowerRoute": true
+        }
+    ]
+}

@@ -1,0 +1,17 @@
+* REY_PLL_ROSC from its three extracted blocks. The layout has no cell for
+* the whole oscillator, and the wires between the blocks, from the extracted
+* REY_PLL, are the capacitors here
+.include ../../../work/lpe/REY_PLL_ROSC_BIAS_lpe.spi
+.include ../../../work/lpe/REY_PLL_ROSC_MIR_lpe.spi
+.include ../../../work/lpe/REY_PLL_RING_lpe.spi
+.subckt REY_PLL_ROSC VDD_1V8 VSS TRIM0 TRIM1 TRIM2 VCTRL CK VBP
+xbias VSS TRIM0 TRIM1 TRIM2 VX XST VBP VG REY_PLL_ROSC_BIAS
+xmir VDD_1V8 VCTRL VG VBP VX XST VS REY_PLL_ROSC_MIR
+xring VDD_1V8 VSS VS CK REY_PLL_RING
+CVS VS 0 20f
+CVBP VBP 0 50f
+CVX VX 0 10f
+CVG VG 0 10f
+CXST XST 0 10f
+CCK CK 0 20f
+.ends

@@ -4,10 +4,10 @@
 load {cicname}.raw
 
 echo "MEAS_START"
-meas tran tck trig v(ck) val=0.9 td=38u rise=1 targ v(ck) val=0.9 td=38u rise=201
-meas tran tfb trig v(p_ck_fb) val=0.9 td=38u rise=1 targ v(p_ck_fb) val=0.9 td=38u rise=9
-meas tran vctrl avg v(p_vctrl) from=38u to=40u
-meas tran vctrl_max max v(p_vctrl) from=38u to=40u
-meas tran vctrl_min min v(p_vctrl) from=38u to=40u
+meas tran tck trig v(ck) val=0.9 td=18u rise=1 targ v(ck) val=0.9 td=18u rise=801
+meas tran tfb trig v(p_ck_fb) val=0.9 td=18u rise=1 targ v(p_ck_fb) val=0.9 td=18u rise=9
+meas tran vctrl avg v(p_vctrl) from=18u to=20u
+meas tran vctrl_max max v(p_vctrl) from=18u to=20u
+meas tran vctrl_min min v(p_vctrl) from=18u to=20u
 echo "MEAS_END"
 .endc

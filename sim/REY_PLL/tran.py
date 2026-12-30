@@ -8,7 +8,7 @@ def main(name):
     with open(yamlfile) as fi:
         obj = yaml.safe_load(fi)
     if obj.get("tck"):
-        obj["fck"] = 200/obj["tck"]/1e6
+        obj["fck"] = 800/obj["tck"]/1e6
     if obj.get("tfb"):
         obj["fckfb"] = 8/obj["tfb"]/1e6
     if obj.get("vctrl_max") is not None and obj.get("vctrl_min") is not None:

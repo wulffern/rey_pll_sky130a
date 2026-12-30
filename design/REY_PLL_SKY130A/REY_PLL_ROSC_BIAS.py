@@ -1,25 +1,14 @@
-"""REY_PLL_ROSC_BIAS: the ring's Vgs/R bias, laid out and routed on its
-own. The oscillator places it beside the stages and takes VBP from it.
+"""REY_PLL_ROSC_BIAS: the ring's Vgs/R bias, but for its mirrors, which are
+in REY_PLL_ROSC_MIR with those of the ring.
 
-    r_trim  r_fix  n_sw  n_su  n_bias  |  p_mirb  p_diode
-    ------------ nmos, resistors ------    -- n-well --
+    r_trim  r_fix  n_sw  n_su  n_bias
 
-One row, split VERTICALLY: the pmos columns sit beside the rest past a
-gap that keeps the wells apart, not in a row of their own over it. The
-tallest column sets the height (24.8 um), about a ring stage's, which
-is what the oscillator places this beside. The nets that cross between
-the columns climb out of the top of each to the channel over the row,
-a track each. No coordinates here.
+One row, resistors and nmos. The nets that cross between the columns climb
+out of the top of each to the channel over the row, a track each, and VBP,
+VX, VG and XST go down from there over the block, to the mirrors. No coordinates here.
 """
 from cicpy.core.path import pin, PITCH
 from cicpy.sidecar import SidecarCell, Stack
-
-
-class _P(Stack):
-    group = "pmos"
-    fill = False
-    xspace = 0
-    blocked = [("VDD_1V8", "sources and bulks; the guard carries it")]
 
 
 class _N(Stack):
@@ -29,22 +18,6 @@ class _N(Stack):
 
 
 class REY_PLL_ROSC_BIAS(SidecarCell):
-
-    class p_diode(_P):
-        """The PMOS diode on VBP, four units."""
-        match = r'^xmpd<\d+>$'
-        order = [r'xmpd<\d+>']
-
-    class p_mirb(_P):
-        """The mirror into MN1 (VX), and the startup PMOS. First
-        past the split: VX and VBP are n_bias's too."""
-        #- the well gap: n-well against the nmos guard
-        xspace = 3.5 * PITCH
-        match = r'^(xmpb<\d+>|xms1)$'
-        #- xms1 at the BOTTOM: the channel is above the row, and the
-        #- mirror's drops climb straight out over their own devices
-        #- (xms1 on top had VX and VBP climbing through its VG/XST)
-        order = ['xms1', r'xmpb<\d+>']
 
     class n_bias(_N):
         """MN1 and the LVT follower MN2.
@@ -181,33 +154,45 @@ class REY_PLL_ROSC_BIAS(SidecarCell):
                                 ("down", "M1"), ("end",)])
                     for n, a, b, d in legs]
 
-    rows = [[r_trim, r_fix, n_sw, n_su, n_bias, p_mirb, p_diode]]
+    rows = [[r_trim, r_fix, n_sw, n_su, n_bias]]
 
     supplies = [
-        {"net": "VDD_1V8", "ring": "t", "strap": "top", "pin_strap": True},
-        {"net": "VSS", "ring": "b", "strap": "bottom", "pin_strap": True},
+        {"net": "VSS", "ring": "b", "strap": "bottom",
+         "pin_strap": True, "straps": ["M2"],
+         "port": "M2"},
     ]
 
     #- the nets that cross between the stacks; the drops find their own
     #- free lane on each pin (addRailConnection). Tracks two lanes
     #- apart: a rail via's pad is taller than the bar and comes within
     #- the space of the next lane's bar
-    channel = 15 * PITCH
+    channel = 11 * PITCH
     #- VG in n_su climbs from MS3's source past its drain (VBP): left of
-    #- the drain, which starts 0.64 um right of the source. In p_mirb
-    #- it climbs from xms1's gate past the mirror's gates (VBP): on M4
+    #- the drain, which starts 0.64 um right of the source
     routes = [{"net": "VG", "track": 0,
-               "drops": [[n_su, "M2", "left", "nopin"],
-                         [p_mirb, "M4", "center"]]},
-              {"net": "VX", "track": 2}]
+               "drops": [[n_su, "M2", "left", "nopin"]]}]
     #- VBP in n_su on the left of the drain, clear of
-    #- XST's trunk
-    #- there; XST from p_mirb down on M4, past that stack's own M2/M3
-    routes += [{"net": "VBP", "track": 4, "drops": [[n_su, "M2", "left"]]},
-               {"net": "XST", "track": 6, "drops": [[p_mirb, "M4", "center"]]}]
+    #- XST's trunk there
+    routes += [{"net": "VBP", "track": 2, "drops": [[n_su, "M2", "left"]]}]
     #- RT0's drop in r_fix and RT2's in r_trim climb past both of the
     #- stack's M2 lanes and the other tracks' M3 bars: on M4
-    routes += [{"net": "RT0", "track": 8, "drops": [[r_fix, "M4", "center"]]},
-               {"net": "RT1", "track": 10}]
+    routes += [{"net": "RT0", "track": 4, "drops": [[r_fix, "M4", "center"]]},
+               {"net": "RT1", "track": 6}]
     #- RT2's drop in r_trim climbs past both of the stack's M2 lanes
-    routes += [{"net": "RT2", "track": 12, "drops": [[r_trim, "M4", "center"]]}]
+    routes += [{"net": "RT2", "track": 8, "drops": [[r_trim, "M4", "center"],
+                                                  [n_sw, "M4", "center"]]}]
+
+    def afterRoute(self, layout):
+        """The four nets the mirrors take, down to the bottom edge on M5,
+        which is free over the whole block. VX and XST are in one column
+        each and have no bar in the channel."""
+        super().afterRoute(layout)
+        step = PITCH.resolve("M5")
+        #- VX is on M4 at MN1's drain already
+        layout.promoteInstancePort("VX", r"^xn_bias$", "bottom", "M5",
+                                   stopLayer="M4")
+        layout.promoteInstancePort("XST", r"^xn_su$", "bottom", "M5")
+        layout.promoteRailPort("VBP", "bottom", "M5", center=True)
+        #- to the right of RT2's drop at the switches
+        layout.promoteRailPort("VG", "bottom", "M5", center=True,
+                               offset=5 * step)

@@ -1,0 +1,28 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1798585200
+<< checkpaint >>
+rect 0 0 1792 3904
+<< metal2 >>
+rect 1732 562 1792 622
+<< metal1 >>
+rect 0 3712 1792 3904
+rect 0 0 1792 192
+<< metal3 >>
+rect 1346 3844 1406 3904
+use REY_PLL_RING xring ../REY_PLL_SKY130A
+transform 1 0 0 0 1 0
+box 0 0 1792 3904
+<< labels >>
+flabel metal2 s 1732 562 1792 622 0 FreeSans 400 0 0 0 CK
+port 1 nsew signal bidirectional
+flabel metal1 s 0 3712 1792 3904 0 FreeSans 400 0 0 0 VDD_1V8
+port 2 nsew power bidirectional
+flabel metal3 s 1346 3844 1406 3904 0 FreeSans 400 0 0 0 VS
+port 3 nsew signal bidirectional
+flabel metal1 s 0 0 1792 192 0 FreeSans 400 0 0 0 VSS
+port 4 nsew ground bidirectional
+<< properties >>
+string FIXED_BBOX 0 0 1792 3904
+<< end >>

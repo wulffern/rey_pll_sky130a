@@ -17,11 +17,10 @@ What is this tile's own:
     the band    the room between the core's top and the pads: a met3
                 track for each net, the risers carried up to them and
                 the drops to the pads on met4
-    the power   the core's two rings lie on each other, VSS on locali and
-                VDD_1V8 on met1. VGND's rail stands beside the ring and
-                has met1 and locali under it all the way, which run into
-                VSS. VDPWR goes over to VDD_1V8 on met2, in several
-                places
+    the power   the core's two rings lie on each other, VDD_1V8 on met1 and
+                VSS on met2. VGND's rail stands beside them and goes into
+                VSS on met2. VDPWR goes under it to VDD_1V8 on met1, in
+                several places
 
 Where a riser, a pad or a ring stands is read from REY_PLL.mag and the
 DEF. Units are magic internal at magscale 1 2: 5 nm, 200 to the um.
@@ -46,17 +45,18 @@ PINS = [("uio_oe[7:0]", "out"), ("VDPWR", "in"), ("VGND", "in"),
         ("rst_n", "in"), ("clk", "in"), ("uo_out[7:0]", "out"),
         ("uio_out[7:0]", "out")]
 
-#- core port and pad
+#- core port and pad. CK and CKO0 have none: a pad is too slow for the
+#- full rate of the oscillator
 ROUTES = [("CK_REF", "clk"), ("PWRUP_1V8", "ui_in[0]"),
           ("TRIM0", "ui_in[1]"), ("TRIM1", "ui_in[2]"),
           ("TRIM2", "ui_in[3]"), ("OLH", "ui_in[4]"), ("OLL", "ui_in[5]"),
-          ("CKO0", "uo_out[0]"), ("CKO1", "uo_out[1]"),
-          ("CKO2", "uo_out[2]"), ("CKO3", "uo_out[3]"),
-          ("CKO4", "uo_out[4]")]
+          ("CKO1", "uo_out[0]"), ("CKO2", "uo_out[1]"),
+          ("CKO3", "uo_out[2]"), ("CKO4", "uo_out[3]"),
+          ("CKO5", "uo_out[4]"), ("CKO6", "uo_out[5]")]
 
 #- outputs nothing drives, tied to VGND. They are the pads west of
-#- uo_out[4], so one bus reaches them all
-TIED = ["uio_oe[7:0]", "uio_out[7:0]", "uo_out[7:5]"]
+#- uo_out[5], so one bus reaches them all
+TIED = ["uio_oe[7:0]", "uio_out[7:0]", "uo_out[7:6]"]
 
 TOP = 22304               # the tile is 161 x 111.52 um
 WIDTH = 32200
@@ -207,35 +207,31 @@ def layout(outdir):
     assert dx + w <= WIDTH and track(0) - PAD >= h + 60, "the core is too big"
     lay.use(CORE, CORE + "_0", (1, 0, dx, 0, 1, 0), (0, 0, w, h))
 
-    #- VGND: the ring's locali on under the rail, met1 over it, and a
-    #- stack up to the rail between VDPWR's crossings
-    x1, x2 = RAILS["VGND"]
-    layer, *ring = ports["VSS"]
-    rx1, ry1, rx2, ry2 = tile(ring)
-    assert layer == "locali" and rx1 == x2, "VSS is not at the core's edge"
-    m1 = (x1, ry1, x2 - 60, ry2)          # clear of VDD_1V8's met1
-    lay.rect("locali", x1, ry1, rx2, ry2)
-    lay.rect("metal1", *m1)
-    lay.rect("viali", m1[0] + 12, m1[1] + 12, m1[2] - 12, m1[3] - 12)
-    at = [int(p * h) // 2 * 2 for p in POWER_AT]
-    for y1, y2 in zip([a + POWER_H + 60 for a in at[:-1]], [a - 60 for a in at[1:]]):
-        for m in METALS[2:]:
-            lay.rect(m, m1[0], y1, m1[2], y2)
-        for c in CUTS[1:]:
-            lay.rect(c, m1[0] + 20, y1 + 20, m1[2] - 20, y2 - 20)
-    #- VDPWR: down to met2 under its rail, across under VGND's, and onto
-    #- the ring's met1
+    #- VDPWR: down to met1 under its rail in several places, and across
+    #- under VGND's rail onto the ring's met1
     x1, x2 = RAILS["VDPWR"]
     layer, *ring = ports["VDD_1V8"]
     rx1, _, rx2, _ = tile(ring)
-    assert layer == "metal1", "VDD_1V8 is not on met1"
+    assert layer == "metal1" and rx1 - dx < 20, "VDD_1V8 is not at the edge"
+    at = [int(p * h) // 2 * 2 for p in POWER_AT]
     for y1 in at:
         y2 = y1 + POWER_H
-        lay.rect("metal3", x1 + 30, y1, x2 - 30, y2)
-        lay.rect("metal2", x1 + 30, y1, rx2, y2)
-        for c in CUTS[2:]:
+        for m in ("metal3", "metal2"):
+            lay.rect(m, x1 + 30, y1, x2 - 30, y2)
+        lay.rect("metal1", x1 + 30, y1, rx2, y2)
+        for c in CUTS[1:]:
             lay.rect(c, x1 + 50, y1 + 20, x2 - 50, y2 - 20)
-        lay.rect("via1", rx1 + 20, y1 + 20, rx2 - 20, y2 - 20)
+    #- VGND: down to met2 between those, and met2 on into the ring
+    x1, x2 = RAILS["VGND"]
+    layer, *ring = ports["VSS"]
+    rx1, _, rx2, _ = tile(ring)
+    assert layer == "metal2" and rx1 - dx < 20, "VSS is not at the edge"
+    for y1, y2 in zip([a + POWER_H + 60 for a in at[:-1]],
+                      [a - 60 for a in at[1:]]):
+        lay.rect("metal3", x1, y1, x2, y2)
+        lay.rect("metal2", x1, y1, rx2, y2)
+        for c in CUTS[2:]:
+            lay.rect(c, x1 + 20, y1 + 20, x2 - 20, y2 - 20)
 
     #- the signals
     diodes = []

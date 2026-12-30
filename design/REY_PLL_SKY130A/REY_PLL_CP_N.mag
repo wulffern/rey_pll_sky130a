@@ -1,0 +1,73 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1798585200
+<< checkpaint >>
+rect 0 0 1600 4160
+<< locali >>
+rect 1122 1730 1182 2560
+rect 1118 2472 1182 2640
+rect 0 620 704 700
+rect 0 3020 704 3100
+rect 712 1320 880 1384
+rect 712 840 880 904
+rect 712 2120 880 2184
+rect 712 3240 880 3304
+rect 1056 3320 1120 3400
+rect 608 2440 1056 2520
+rect 1056 920 1120 1000
+rect -96 840 96 920
+<< viali >>
+rect 1124 2484 1176 2536
+rect 1124 2576 1176 2628
+rect 724 1326 776 1378
+rect 816 1326 868 1378
+rect 724 846 776 898
+rect 816 846 868 898
+rect 724 2126 776 2178
+rect 816 2126 868 2178
+rect 724 3246 776 3298
+rect 816 3246 868 3298
+<< metal1 >>
+rect 1118 2472 1186 2648
+rect 1152 2530 1374 2590
+rect 1314 2560 1374 3870
+rect 712 1320 888 1388
+rect 712 840 888 908
+rect 770 880 830 1360
+rect 712 2120 888 2188
+rect 712 3240 888 3308
+rect 770 2160 830 3280
+rect 1314 2560 1374 3870
+use REYATR_NCH_2C1F2 xn0 ../REY_ATR_SKY130A
+transform 1 0 0 0 1 480
+box 0 480 1600 1280
+use REYATR_NCH_4C5F0D xn1 ../REY_ATR_SKY130A
+transform 1 0 0 0 1 1280
+box 0 1280 1600 2080
+use REYATR_NCH_4C5F0 xn2 ../REY_ATR_SKY130A
+transform 1 0 0 0 1 2080
+box 0 2080 1600 2880
+use REYATR_NCH_2C1F2 xn3 ../REY_ATR_SKY130A
+transform 1 0 0 0 1 2880
+box 0 2880 1600 3680
+use REYATR_NCH_2CTAPBOT xstack_n_bot ../REY_ATR_SKY130A
+transform 1 0 0 0 1 0
+box 0 0 1600 480
+use REYATR_NCH_2CTAPTOP xstack_n_top ../REY_ATR_SKY130A
+transform 1 0 0 0 1 3680
+box 0 3680 1600 4160
+<< labels >>
+flabel locali s 1056 3320 1120 3400 0 FreeSans 400 0 0 0 UP
+port 1 nsew signal bidirectional
+flabel metal1 s 1314 2560 1374 3870 0 FreeSans 400 0 0 0 VBN
+port 2 nsew signal bidirectional
+flabel locali s 608 2440 1056 2520 0 FreeSans 400 0 0 0 VCTRL
+port 3 nsew signal bidirectional
+flabel locali s 1056 920 1120 1000 0 FreeSans 400 0 0 0 VDD_1V8
+port 4 nsew power bidirectional
+flabel locali s -96 840 96 920 0 FreeSans 400 0 0 0 VSS
+port 5 nsew ground bidirectional
+<< properties >>
+string FIXED_BBOX 0 0 1600 4160
+<< end >>

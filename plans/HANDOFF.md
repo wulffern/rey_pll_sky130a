@@ -1,74 +1,37 @@
-# REY_PLL handoff (2026-12-29)
+# REY_PLL handoff (2026-12-30)
 
 ## Where it stands
 
-**The layout is new since 2026-12-29 and has not been simulated.** It uses
-the 8 um rey_tr cells, which have their supply in the guard rings, and the
-core went from 156.96 x 106.92 to 133.2 x 95.1 um. It is DRC, LVS and
-antenna clean, and `make lpe` runs. Every extracted number in this file, in
-`README.md` and in `sim/` is from the previous layout, `64c6717`.
+The PLL makes 512 MHz from 8 MHz (N = 64) and fits one Tiny Tapeout tile. The
+core and the wrapper are clean in every check.
 
-The PLL fits one Tiny Tapeout tile, and the core and the wrapper check
-clean. **The loop is closed at 128 MHz (N = 16), not 512**: the extracted
-oscillator runs at less than half its schematic frequency, see "Why
-128 MHz" below, so the feedback moved to CK/16 with the oscillator
-untouched (the user's choice, 2026-11-11).
+The extracted PLL locks in all 21 corners, each process at its trim code. It
+is within 0.5 % of 512 MHz from 4.2 to 7.3 us after power up. VCTRL settles
+between 0.55 and 1.27 V, with 3.6 to 5.2 mV of ripple.
+See `sim/REY_PLL/README.md`.
 
-The loop is retuned for N = 16 (December 2026). By calculation the phase
-margin is 58 degrees typical and 53 in the worst of 45 corners, and the
-crossover 176 to 550 kHz.
-The extracted core locks in typical and in all 20 corners at trim codes
-tt 0, ss 6, ff 0, sf 1, fs 0: CK 127.99 to 128.01 MHz, VCTRL 0.57 to 1.52 V,
-ripple 15 to 27 mV against a limit of 30, lock after 7 to 31 us. Tables
-in `README.md` and `sim/REY_PLL/README.md`.
-
-What changed for N = 16:
-
-- **Pump**: three LVT_PCH_2C5F0 in series per mirror device, a fifth of the
-  old current. The switches moved from VCTRL to the rails: at VCTRL, the
-  mirrors' nodes drifted to the rails while off, and that charge gave
-  31 mV of ripple at fs, -40 C, 1.9 V.
-- **Filter**: C2 went from a whole unit cell (473 fF) to 152 fF, by
-  splitting the MiM of the first cell (REYPLL_RCUS). VCTRL carries 334 fF
-  in all. With C2 = 473 fF no pump current reaches 40 degrees in every
-  corner with room to spare; with no MiM at all the ripple was too high.
-- **Divider and pins** (the user's choice, 2026-12-27): CK to CK/16 on
-  uo_out[4:0] instead of CK/8 to CK/64 on uo_out[3:0], four flops, not
-  six. Tiny Tapeout rates the output pads for 33 MHz, so CK and CK/2 may
-  not be usable at the pin.
-
-Worth knowing:
-
-- About 16 mV of the ripple in the fs corner is the ring coupling to VCTRL
-  (measured with the earlier pump). More work on the pump will not remove
-  it.
-- UP is stronger than DN: 12 % typical, up to 22 % (ff, 125 C, 1.9 V).
-- A line in `~/.spiceinit`, `optran 0 0 0 100p 2n 0`, gives wrong dc
-  operating points. Use `ngspice -n` for `.op` and `.dc`.
+By calculation the phase margin is 57 degrees typical and 48 in the worst
+corner, and the crossover 234 to 691 kHz. See `README.md`.
 
 | Cell                   | Size (um)       | DRC | KLayout DRC | LVS   | Antenna  |
 |:-----------------------|:----------------|:----|:------------|:------|:---------|
 | tt_um_rey_pll_wulffern | 161 x 111.52    | OK  | OK          | match | 0 errors |
-| REY_PLL (core)         | 133.2 x 95.1    | OK  | OK          | match |          |
-| REY_PLL_RING           | 57.0 x 43.5     | OK  |             | match |          |
-| REY_PLL_ROSC_STAGE     | 9.0 x 40.5      | OK  |             | match |          |
-| REY_PLL_ROSC_BIAS      | 75.1 x 36.8     | OK  |             | match |          |
-| REY_PLL_CP             | 17.0 x 46.6     | OK  |             | match |          |
-| REY_PLL_DIVB           | 17.0 x 39.5     | OK  |             | match |          |
-| REY_PLL_PFDC           | 17.0 x 39.5     | OK  |             | match |          |
-| REY_PLL_LPF            | 34.0 x 86.8     | OK  |             | match |          |
+| REY_PLL (core)         | 130.2 x 95.7    | OK  | OK          | match | 0 errors |
+| REY_PLL_ROSC_MIR       | 41.0 x 54.7     | OK  | OK          | match |          |
+| REY_PLL_ROSC_BIAS      | 57.0 x 31.6     | OK  | OK          | match |          |
+| REY_PLL_RING           | 9.0 x 19.5      | OK  | OK          | match |          |
+| REY_PLL_CP             | 27.1 x 32.0     | OK  | OK          | match |          |
+| REY_PLL_DIVN           | 17.0 x 51.5     | OK  | OK          | match |          |
+| REY_PLL_PFDC           | 17.0 x 39.5     | OK  | OK          | match |          |
+| REY_PLL_LPF            | 34.0 x 86.8     | OK  | OK          | match |          |
 
-DRC is magic. KLayout DRC was run on the core and the wrapper, which hold
-every block.
+Worth knowing:
 
-Where to look in the history:
-
-- `741199f` the layout from the schematics and the sidecars alone
-- `296ef0b` the layout with the 8 um rey_tr cells
-- `d28c42d` to `e6d7625` the N = 16 loop. `64c6717` is the last commit with
-  the previous layout, the one that was simulated
-- `de712a4` lock at 128 MHz, feedback from CK/16
-- `17a33aa` the Tiny Tapeout wrapper
+- UP is stronger than DN in most corners, 6 % typical and up to 17 %
+  (ff, 125 C, 1.9 V). It gives a small constant phase error, no more.
+- A line in `~/.spiceinit`, `optran 0 0 0 100p 2n 0`, gives wrong dc
+  operating points. Use `ngspice -n` for `.op` and `.dc`.
+- The version before this one ran at 128 MHz (N = 16), last at `dd82dcf`.
 
 ## The wrapper
 
@@ -76,86 +39,39 @@ Where to look in the history:
 set of tables (PINS, ROUTES, TIED), the DEF and the core's ports.
 
 - The core stands 4.4 um from the west edge, right beside the VGND rail.
-  Its two rings lie on each other, VSS on locali and VDD_1V8 on met1. VGND
-  runs into VSS all along the edge, on locali. VDPWR goes over to VDD_1V8
-  on met2, in six places.
+  Its two rings lie on each other, VDD_1V8 on met1 and VSS on met2. VGND
+  goes into VSS on met2, and VDPWR under VGND's rail to VDD_1V8 on met1, in
+  six places.
 - Each route: the core's met4 riser, a met3 track in the band over the
   core, a met4 drop into the pad. The script finds the order of the tracks.
   Inputs get a `diode_pw2nd_05v5` at the pad.
 - Pin choices made without asking, change them in ROUTES if wanted:
-  OLH on ui_in[4], OLL on ui_in[5].
-- uio_oe[7:0], uio_out[7:0] and uo_out[7:5] are tied to VGND, each through
+  OLH on ui_in[4], OLL on ui_in[5]. CK and CKO0, both 512 MHz, have no pad.
+  All 14 would not fit: the band has room for 13 tracks.
+- uio_oe[7:0], uio_out[7:0] and uo_out[7:6] are tied to VGND, each through
   a 0.3 x 0.3 um res_generic_m4 (lelo_temp ties only uio_oe; an undriven
   output pad seemed worse than twelve more resistors).
 
-## Why 128 MHz: the extracted oscillator is too slow
+## What makes 512 MHz possible
 
-With the feedback at CK/64, as first built, typical corner (Ktt, 27 C,
-1.8 V), trim code 3, `sim/REY_PLL`:
+- **Wiring on the ring's nodes.** It was 10 fF per node when each stage had its
+  mirrors around it, more than the devices' own load, and the ring ran 2.4
+  times slower than its schematic. With the ring as a column of its own it is
+  2 to 4 fF. The wire on VS does no harm, more capacitance there even makes
+  the ring slightly faster.
+- **One VS for all seven stages.** With a supply node each, the stage that also
+  drives the output buffer sags and slows the ring.
+- **A fixed current of one part and a tuned one of two.** The range is then
+  wide enough for one trim code per process over temperature and supply.
+- **Two devices on VCTRL.** A single wide one works as a switch: its gain is
+  1250 MHz/V in one corner and 280 in another. A strong and a weak one that
+  turn off at different VCTRL give 197 to 422.
+- **24 of the filter's 32 resistors.** With all of them the worst corner has 40
+  degrees of phase margin.
 
-| View      | CK        | CK/64     | VCTRL   | Result |
-|:----------|:----------|:----------|:--------|:-------|
-| Schematic | 512.0 MHz | 8.000 MHz | 0.952 V | locks, ripple 8.5 mV |
-| Extracted | 264.9 MHz | 4.139 MHz | 0 V     | no lock: the loop holds VCTRL at VSS, the oscillator's fastest |
-
-The oscillator alone (`sim/REY_PLL_ROSC`, typical), CK at VCTRL = 0, its
-fastest:
-
-| Trim code | Schematic, MHz | Extracted, MHz |
-|:---------:|:--------------:|:--------------:|
-| 0         | 509            | 211            |
-| 1         | 545            | 226            |
-| 2         | 589            | 245            |
-| 3         | 638            | 265            |
-| 4         | 704            | 291            |
-| 5         | 775            | 318            |
-| 6         | 862            | 346            |
-| 7         | 953            | 371            |
-
-No code reaches 512 MHz. The bias is the same in both views (VBP 1.258 V,
-VG 0.784 V at code 2), so it is the load on the ring nodes, not the
-current. The C-only extraction puts about 10 fF of wiring on every ring
-node (N6, which also drives the buffer, 12.8 fF):
-
-- 7.4 fF is inside the stages (REY_PLL_ROSC_STAGE extracted alone: the
-  input A 4.65 fF, the output Y 2.75 fF). 1.0 fF of each stage is A to
-  Y, input to output of an inverter, so it counts about twice
-- 2.7 fF is the routing between the stages
-
-With the same current and 2.4 times slower, the devices' own load on a
-ring node comes to about 7 fF, and the wiring more than doubles it. The
-schematic simulations never had it: the oscillator was not simulated
-extracted before the top was built.
-
-The 7.4 fF inside a stage is not split further here, between the rey_atr
-unit cells' own rails and the stage's routes. With the routing between
-the stages gone altogether the ring would still be 2 times slow, so
-shorter hops alone do not close it. In the slow corners at -40 C and
-1.7 V the extracted oscillator's fastest is 146 to 189 MHz (Kss) and 169
-to 241 MHz (Ksf) over the trim codes, so 256 MHz (N = 32) was out too.
-
-What was done: the feedback is CK/16 and the PLL locks at 128 MHz, with
-the oscillator and its layout as they were. To get back to 512 MHz the
-stages need about 2.4 times their current at the same swing. The options,
-none started:
-
-1. More current per stage from the same devices: a smaller R, or fewer
-   units in the VBP diode. No area. R alone is weak: code 7 has 2.4
-   times less R than code 0 and is 1.76 times faster. The mirrors run at
-   a higher overdrive either way, and the MPB mirror had 39 mV of
-   headroom at Kfs, -40 C, 1.7 V. Needs the 45 corner oscillator sweep
-   again.
-2. Five stages, not seven: 1.4 times, and two stage columns of room.
-
-Whatever the choice: extract and sweep the oscillator before the top is
-rebuilt. The layout has no REY_PLL_ROSC any more: its parts are
-REY_PLL_RING, REY_PLL_ROSC_BIAS and the buffer in REY_PLL_DIVB. So
-`sim/REY_PLL_ROSC` has no extracted view until it gets a netlist of those
-three. The extracted core gives the same frequencies with OLH and OLL.
-
-The schematic corner results in `sim/REY_PLL/results` (not in git) are
-from the N = 64 schematic. The schematic view cannot lock at N = 16: its
-oscillator's slowest is 274 MHz.
+The supply rails and the guard rings have met1 over them. The extraction has
+no resistance, so it does not show what locali alone costs: 25 mV in the
+mirrors at 5 uA in each unit, against 1.5 mV now.
 
 ## What else is left
 
@@ -186,23 +102,16 @@ oscillator's slowest is 274 MHz.
    `make precheck` cannot run. lelo_temp_sky130a is the model (`info.yaml`,
    `tiles: "1x1"`, `analog_pins: 0`); check that the shuttle still accepts
    that for an analog project.
-3. **CK and CK/2 at the pins.** 128 and 64 MHz are above the 33 MHz the
-   output pads are rated for. An analog pin would be another way out, not
+3. **The fast clocks at the pins.** 256, 128 and 64 MHz are above the 33 MHz
+   the output pads are rated for. An analog pin would be another way out, not
    looked into.
-4. **Start-up testbench.** `sim/REY_PLL_ROSC/startup.spi` runs on
-   schematic with the new probes (four cases, all oscillate). It has
-   not been run on the extracted netlist. One thing seen and not
-   followed up: at code 0 the ring period 13 us after the ramp is
-   22.5 ns per 10 periods with the 10 us supply ramp and 28.7 ns with
-   the 100 ns ramp, at the same VG (0.766 V). Code 7 agrees between
-   the ramps (15.5 ns).
-5. **Simulate the new layout.** `make lpe CELL=REY_PLL`, then
-   `./corners.sh Lay` in `sim/REY_PLL`. The names at PROBE in `tran.spi` are
-   those of the new extraction. The trim codes may move.
+4. **Resistance.** The lock runs have the wires' capacitance only. The supply
+   rails were checked by a calculation from the GDS, for the mirrors.
+5. **Mismatch.** No Monte Carlo run on the oscillator or the loop.
 
 ## Schematics and documentation
 
-`info.yaml` lists the 17 schematics of the design under `doc`. The
+`info.yaml` lists the 19 schematics of the design under `doc`. The
 documentation workflow (`.github/workflows/docs.yaml`, jnw-actions) draws
 each one with xschem and puts `design/REY_PLL_SKY130A/<cell>.md` over it,
 and puts `sim/REY_PLL/README.md` and `sim/REY_PLL_ROSC/README.md` on the
@@ -247,10 +156,11 @@ reads the core's ports):
 - xschem netlisting is intermittent. If LVS fails at readnet, or
   `cdl/<CELL>.spice` is missing, run `make cdl CELL=...` again.
 - `make layout` is `make cic`, for the unit cells of the filter, and `make
-  mag` for ROSC_STAGE, ROSC_BIAS, CP, LPF and REY_PLL, in that order.
+  mag` for the blocks and then REY_PLL, in the order of `BLOCKS` in
+  `work/Makefile`.
 - The layout comes from the schematics and the sidecars alone. The place of
-  a cell in RING, DIVB and PFDC is its instance name, see `LAYOUT.md`.
-- Needs cicpy `acd0ca6` or later. The rules are those of the shared
+  a cell in the ring, the mirrors and the logic is its instance name, see `LAYOUT.md`.
+- Needs cicpy `b9e0947` or later. The rules are those of the shared
   `tech_sky130A`. `cic/sky130.tech` is only for `make cic`.
 - To locate a magic DRC error, write a tcl script with `drc listall why`.
   The extraction is in `lvs/<CELL>.spi`.
@@ -261,18 +171,17 @@ reads the core's ports):
 
 ## Simulation
 
-`sim/REY_PLL/tran.spi` is the lock testbench: 40 us, the frequency of CK
-and CK_FB (CK/16) and the VCTRL ripple measured over the last 2 us. Specs
-are in `tran.yaml` (127.5 to 128.5 MHz, 7.97 to 8.03 MHz, ripple under
+`sim/REY_PLL/tran.spi` is the lock testbench: 20 us, the frequency of CK
+and CK_FB (CK/64) and the VCTRL ripple measured over the last 2 us. Specs
+are in `tran.yaml` (510 to 514 MHz, 7.97 to 8.03 MHz, ripple under
 30 mV).
 
     cd sim/REY_PLL
-    cicsim run --name Lay_typical tran Lay Gt C0 Ktt Tt Vt   # extracted
+    cicsim run --name Lay_typical tran Lay Gt C3 Ktt Tt Vt   # extracted
     ./corners.sh Lay          # extracted, 20 corners, a few hours
 
 Both need `work/lpe/REY_PLL_lpe.spi` from `make lpe CELL=REY_PLL` in
-`work/`; `make typical VIEW=Lay` runs that first. The schematic view
-(`make typical`, `./corners.sh`) cannot lock at N = 16.
+`work/`; `make typical VIEW=Lay` runs that first.
 
 The flat extracted netlist names an inner net after a block that has it
 (`xblk_cp.VCTRL`, not `VCTRL`), so the testbenches (`sim/REY_PLL` and
@@ -280,9 +189,11 @@ The flat extracted netlist names an inner net after a block that has it
 `P_<net>` with a unity VCVS per view, and measure those. If a rebuild
 moves a name, the list is at PROBE in each `.spi`.
 
-`trim.py` in `sim/REY_PLL_ROSC` reads the ring period (tpd) and prints
-nothing for a code where ten periods do not fit the window; the table
-above is from the CK period (tck) in the logs.
+The layout has no cell for the whole oscillator. `sim/REY_PLL_ROSC/rosc_lay.spi`
+puts its three extracted blocks together, for the oscillator's test benches.
+
+`trim.py` in `sim/REY_PLL_ROSC` reads the period of CK (tpd) and prints
+nothing for a code where ten periods do not fit the window.
 
 ## Layout conventions (user's direction)
 
@@ -301,9 +212,12 @@ above is from the CK period (tck) in the logs.
 
 ## Gotchas found so far
 
+- The vias under a met1 strap are contact paint in the block. A via from the
+  parent may not half overlap them, so the blocks have their supply pins on
+  met1.
 - The wells stand outside the boxes of the blocks, so two blocks with an
-  n-well at the same edge need more room between them: `GAP` and `WELLGAP`
-  in `REY_PLL.py`.
+  n-well at the same edge need more room between them: `GAP` in
+  `REY_PLL.py`.
 - Two via stacks side by side need 1.3 um from centre to centre, since a
   flat pad is 0.96 um wide. The tall via (`TALL`, two cuts on top of each
   other) fits where that is too much.
@@ -324,7 +238,7 @@ above is from the CK period (tck) in the logs.
 - `design/REY_PLL_SKY130A/REY_PLL.py` is the top: the pairs of blocks, the
   paths between them, the supply rings, and the pins' risers to the top
   edge.
-- `design/REY_PLL_SKY130A/REY_PLL_{RING,DIVB,PFDC,LPF,CP,ROSC_BIAS,ROSC_STAGE}.py`
+- `design/REY_PLL_SKY130A/REY_PLL_{RINV,RING,ROSC_MIR,ROSC_BIAS,DIVN,CP,PFDC,LPF}.py`
   are the blocks.
 - `py/gen_pll.py` and `py/gen_rosc.py` draw the schematics, and nothing else.
 - `cic/lpf.json` is the source of the filter's unit cells, REYPLL_RCU and

@@ -1,10 +1,12 @@
 #!/bin/sh
-# Lock over process, temperature and supply, each process at the trim
-# code that leaves VCTRL the most room at 128 MHz (extracted oscillator,
-# sim/REY_PLL_ROSC/README.md): tt 0, ss 6, ff 0, sf 1, fs 0.
+# Lock over process, temperature and supply, each process at the trim code
+# that puts 512 MHz inside the range of VCTRL at every temperature and
+# supply (extracted oscillator, sim/REY_PLL_ROSC/README.md): tt 3, ss 7,
+# ff 0, sf 6, fs 1.
 #   ./corners.sh Lay    extracted (work/lpe/REY_PLL_lpe.spi must exist)
-#   ./corners.sh        schematic, which cannot lock at N = 16
+#   ./corners.sh        schematic
 VIEW=${1:-Sch}
-cicsim run --name ${VIEW}_corners --threads 4 tran ${VIEW} Gt C0 "Ktt,Kff,Kfs" "Tl,Th" "Vl,Vh"
-cicsim run --name ${VIEW}_corners_ss --threads 4 tran ${VIEW} Gt C6 Kss "Tl,Th" "Vl,Vh"
-cicsim run --name ${VIEW}_corners_sf --threads 4 tran ${VIEW} Gt C1 Ksf "Tl,Th" "Vl,Vh"
+for c in "C3 Ktt" "C7 Kss" "C0 Kff" "C6 Ksf" "C1 Kfs"; do
+  set -- $c
+  cicsim run --name ${VIEW}_corners_$2 --threads 4 tran ${VIEW} Gt $1 $2 "Tl,Th" "Vl,Vh"
+done

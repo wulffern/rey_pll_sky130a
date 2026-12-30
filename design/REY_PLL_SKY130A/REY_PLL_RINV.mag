@@ -1,0 +1,41 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1798585200
+<< checkpaint >>
+rect 0 0 1696 320
+<< poly >>
+rect 733 144 867 198
+rect 160 144 1440 176
+<< pcontact >>
+rect 749 154 783 188
+rect 817 154 851 188
+<< locali >>
+rect 733 154 867 188
+rect 0 210 320 270
+rect 224 50 1376 110
+rect 733 154 867 188
+rect 1184 210 1376 270
+rect 1504 120 1696 200
+rect 224 210 416 270
+rect 224 50 416 110
+use REYTR_NCHDL xn0 ../REY_TR_SKY130A
+transform 1 0 0 0 1 0
+box 0 0 800 320
+use REYTR_PCHDL xp0 ../REY_TR_SKY130A
+transform 1 0 800 0 1 0
+box 800 0 1600 320
+<< labels >>
+flabel locali s 733 154 867 188 0 FreeSans 400 0 0 0 A
+port 1 nsew signal bidirectional
+flabel locali s 1184 210 1376 270 0 FreeSans 400 0 0 0 VS
+port 2 nsew signal bidirectional
+flabel locali s 1504 120 1696 200 0 FreeSans 400 0 0 0 VDD_1V8
+port 3 nsew power bidirectional
+flabel locali s 224 210 416 270 0 FreeSans 400 0 0 0 VSS
+port 4 nsew ground bidirectional
+flabel locali s 224 50 416 110 0 FreeSans 400 0 0 0 Y
+port 5 nsew signal bidirectional
+<< properties >>
+string FIXED_BBOX 0 0 1696 320
+<< end >>

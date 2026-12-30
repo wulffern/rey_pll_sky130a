@@ -4,7 +4,7 @@ K {}
 V {}
 S {}
 E {}
-T {REY_PLL: 128 MHz from 8 MHz, current starved ring oscillator} -1450 -820 0 0 0.5 0.5 {}
+T {REY_PLL: 512 MHz from 8 MHz, current starved ring oscillator} -1450 -820 0 0 0.5 0.5 {}
 C {devices/ipin.sym} -1400 -740 0 0 {name=p0 lab=VDD_1V8}
 C {devices/ipin.sym} -1240 -740 0 0 {name=p1 lab=VSS}
 C {devices/ipin.sym} -1080 -740 0 0 {name=p2 lab=PWRUP_1V8}
@@ -20,6 +20,8 @@ C {devices/opin.sym} 360 -740 0 0 {name=p11 lab=CKO1}
 C {devices/opin.sym} 520 -740 0 0 {name=p12 lab=CKO2}
 C {devices/opin.sym} 680 -740 0 0 {name=p13 lab=CKO3}
 C {devices/opin.sym} 840 -740 0 0 {name=p14 lab=CKO4}
+C {devices/opin.sym} 1000 -740 0 0 {name=p15 lab=CKO5}
+C {devices/opin.sym} 1160 -740 0 0 {name=p16 lab=CKO6}
 T {CK_REF -> PFD -> CP -> LPF -> VCTRL -> ROSC -> DIVN -> CK_FB} -1450 -640 0 0 0.4 0.4 {}
 C {REY_PLL_SKY130A/REY_PLL_CTRL.sym} -1150 30 0 0 {name=xctrl}
 C {devices/lab_pin.sym} -1300 -60 0 0 {name=l1 sig_type=std_logic lab=VDD_1V8}
@@ -53,38 +55,40 @@ C {devices/lab_pin.sym} -50 -440 0 0 {name=l24 sig_type=std_logic lab=TRIM1}
 C {devices/lab_pin.sym} -50 -420 0 0 {name=l25 sig_type=std_logic lab=TRIM2}
 C {devices/lab_pin.sym} 250 -480 2 0 {name=l26 sig_type=std_logic lab=VBP}
 C {REY_PLL_SKY130A/REY_PLL_DIVN.sym} 650 -450 0 0 {name=xdivn}
-C {devices/lab_pin.sym} 500 -560 0 0 {name=l27 sig_type=std_logic lab=VDD_1V8}
-C {devices/lab_pin.sym} 500 -540 0 0 {name=l28 sig_type=std_logic lab=VSS}
-C {devices/lab_pin.sym} 800 -540 2 0 {name=l29 sig_type=std_logic lab=CKO0}
-C {devices/lab_pin.sym} 800 -520 2 0 {name=l30 sig_type=std_logic lab=CKO1}
-C {devices/lab_pin.sym} 800 -500 2 0 {name=l31 sig_type=std_logic lab=CKO2}
-C {devices/lab_pin.sym} 800 -480 2 0 {name=l32 sig_type=std_logic lab=CKO3}
-C {devices/lab_pin.sym} 800 -460 2 0 {name=l33 sig_type=std_logic lab=CKO4}
+C {devices/lab_pin.sym} 500 -600 0 0 {name=l27 sig_type=std_logic lab=VDD_1V8}
+C {devices/lab_pin.sym} 500 -580 0 0 {name=l28 sig_type=std_logic lab=VSS}
+C {devices/lab_pin.sym} 800 -580 2 0 {name=l29 sig_type=std_logic lab=CKO0}
+C {devices/lab_pin.sym} 800 -560 2 0 {name=l30 sig_type=std_logic lab=CKO1}
+C {devices/lab_pin.sym} 800 -540 2 0 {name=l31 sig_type=std_logic lab=CKO2}
+C {devices/lab_pin.sym} 800 -520 2 0 {name=l32 sig_type=std_logic lab=CKO3}
+C {devices/lab_pin.sym} 800 -500 2 0 {name=l33 sig_type=std_logic lab=CKO4}
+C {devices/lab_pin.sym} 800 -480 2 0 {name=l34 sig_type=std_logic lab=CKO5}
+C {devices/lab_pin.sym} 800 -460 2 0 {name=l35 sig_type=std_logic lab=CKO6}
 N -1000 -340 -875 -340 {}
 N -875 -340 -750 -340 {}
-C {devices/lab_pin.sym} -875 -340 1 0 {name=l34 sig_type=std_logic lab=UP}
+C {devices/lab_pin.sym} -875 -340 1 0 {name=l36 sig_type=std_logic lab=UP}
 N -1000 -320 -875 -320 {}
 N -875 -320 -750 -320 {}
-C {devices/lab_pin.sym} -875 -320 3 0 {name=l35 sig_type=std_logic lab=DN_N}
+C {devices/lab_pin.sym} -875 -320 3 0 {name=l37 sig_type=std_logic lab=DN_N}
 N -450 -400 -350 -400 {}
 N -350 -400 -50 -400 {}
 N -350 -400 -350 -275 {}
 N -350 -275 -350 -150 {}
-C {devices/lab_pin.sym} -350 -275 2 0 {name=l36 sig_type=std_logic lab=VCTRL}
+C {devices/lab_pin.sym} -350 -275 2 0 {name=l38 sig_type=std_logic lab=VCTRL}
 N -350 -150 -200 -150 {}
 N -450 -380 -400 -380 {}
 N -400 -380 -400 -255 {}
 N -400 -255 -400 -130 {}
-C {devices/lab_pin.sym} -400 -255 0 0 {name=l37 sig_type=std_logic lab=VLPFZ}
+C {devices/lab_pin.sym} -400 -255 0 0 {name=l39 sig_type=std_logic lab=VLPFZ}
 N -400 -130 -200 -130 {}
-N 250 -500 375 -510 {}
-N 375 -510 500 -520 {}
-C {devices/lab_pin.sym} 375 -510 1 0 {name=l38 sig_type=std_logic lab=CK}
-N 800 -560 920 -560 {}
-N 920 -560 920 -180 {}
-N 920 -180 920 200 {}
-C {devices/lab_pin.sym} 920 -180 2 0 {name=l39 sig_type=std_logic lab=CK_FB}
+N 250 -500 375 -530 {}
+N 375 -530 500 -560 {}
+C {devices/lab_pin.sym} 375 -530 1 0 {name=l40 sig_type=std_logic lab=CK}
+N 800 -600 920 -600 {}
+N 920 -600 920 -200 {}
+N 920 -200 920 200 {}
+C {devices/lab_pin.sym} 920 -200 2 0 {name=l41 sig_type=std_logic lab=CK_FB}
 N 920 200 -1450 200 {}
 N -1450 200 -1450 -260 {}
 N -1450 -260 -1300 -260 {}
-P 4 5 -1520 -860 1030 -860 1030 240 -1520 240 -1520 -860 {dash=4}
+P 4 5 -1520 -860 1260 -860 1260 240 -1520 240 -1520 -860 {dash=4}
