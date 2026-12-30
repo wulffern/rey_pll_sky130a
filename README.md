@@ -163,8 +163,8 @@ noise moves VCTRL together with the PMOS sources.
 
 **Bias, a Vgs/R current source.** With an ideal constant current the ring runs
 20 to 50 % faster hot than cold, because its swing follows the thresholds.
-Constant current, and the constant-gm bias that was tried first, therefore
-drift with temperature. A threshold referenced bias, I = Vgs(MN1)/R, falls
+With a constant current, or a constant-gm bias, the frequency would drift
+with temperature. A threshold referenced bias, I = Vgs(MN1)/R, falls
 with temperature the same way, so f ~ 1/(R C), and one trim code then holds
 over temperature.
 
